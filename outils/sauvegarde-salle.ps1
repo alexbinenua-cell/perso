@@ -71,6 +71,8 @@ for ($essai = 1; $essai -le 3; $essai++) {
         $script:Count = 0
         try { Copy-FtpDir $Remote $Tmp }
         catch {
+            # 530 = mot de passe refuse : ni un autre essai ni l'abandon du TLS n'y changeront rien
+            if ("$_" -match '\(530\)') { Write-Log 'ECHEC : mot de passe FTP refuse (530). Verifie-le dans InfinityFree > FTP Details, puis relance avec -Setup'; Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue; exit 2 }
             if (-not $script:Tls) { throw }
             Write-Log "TLS refuse ($($_.Exception.Message)), nouvel essai sans chiffrement"
             $script:Tls = $false; Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue; $script:Count = 0
