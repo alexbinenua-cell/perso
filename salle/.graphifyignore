@@ -1,0 +1,7 @@
+# graphify : on ignore les donnees perso et les images
+data/
+ex/
+img/
+pp/
+*.jpg
+*.png
