@@ -1,0 +1,86 @@
+# Copie la base du site (data/ sur InfinityFree) vers E:\wamp64\www\salle\data, par FTP.
+#
+#   Premiere fois :  powershell -ExecutionPolicy Bypass -File sauvegarde-salle.ps1 -Setup
+#                    (demande le mot de passe FTP, le chiffre pour ton compte Windows, puis copie)
+#   Ensuite :        lancee chaque dimanche par la tache planifiee "Sauvegarde salle"
+#
+# Le mot de passe est dans %APPDATA%\salle-sauvegarde\ftp.xml, chiffre par Windows (DPAPI) :
+# seul ton compte sur ce PC peut le relire. Il n'est jamais dans ce script ni dans git.
+param([switch]$Setup)
+$ErrorActionPreference = 'Stop'
+
+$HostFtp = 'ftpupload.net'
+$User    = '<FTP_USER>'
+$Remote  = '/theboy.fast-page.org/htdocs/data'
+$Dest    = 'E:\wamp64\www\salle\data'
+$Dir     = Join-Path $env:APPDATA 'salle-sauvegarde'
+$CredF   = Join-Path $Dir 'ftp.xml'
+$Log     = Join-Path $Dir 'journal.log'
+New-Item -ItemType Directory -Force -Path $Dir | Out-Null
+function Write-Log($m) { $l = "$(Get-Date -Format 'yyyy-MM-dd HH:mm')  $m"; Add-Content -Path $Log -Value $l -Encoding utf8; Write-Host $l }
+
+if ($Setup) {
+    $c = Get-Credential -UserName $User -Message 'Mot de passe FTP InfinityFree (celui du compte d''hebergement)'
+    $c | Export-Clixml -Path $CredF
+    Write-Log 'identifiants FTP enregistres'
+}
+if (-not (Test-Path $CredF)) { Write-Log 'ERREUR : lance d''abord ce script avec -Setup'; exit 1 }
+$Cred = (Import-Clixml $CredF).GetNetworkCredential()
+
+# FTP avec chiffrement TLS d'abord ; sans TLS seulement si le serveur le refuse (et c'est note dans le journal)
+$script:Tls = $true
+function New-FtpRequest($path, $method) {
+    $r = [System.Net.FtpWebRequest]::Create("ftp://$HostFtp$path")
+    $r.Credentials = $Cred; $r.Method = $method; $r.EnableSsl = $script:Tls; $r.UsePassive = $true; $r.Timeout = 60000
+    $r
+}
+function Get-FtpList($path) {
+    $res = (New-FtpRequest $path ([System.Net.WebRequestMethods+Ftp]::ListDirectoryDetails)).GetResponse()
+    $txt = (New-Object System.IO.StreamReader($res.GetResponseStream())).ReadToEnd(); $res.Close()
+    foreach ($line in $txt -split "`r?`n") {
+        $p = $line -split '\s+', 9            # format unix : droits liens prop groupe taille mois jour heure nom
+        if ($p.Count -lt 9 -or $p[8] -in '.', '..') { continue }
+        [pscustomobject]@{ Name = $p[8]; IsDir = $line.StartsWith('d') }
+    }
+}
+function Copy-FtpDir($path, $local) {
+    New-Item -ItemType Directory -Force -Path $local | Out-Null
+    foreach ($e in Get-FtpList $path) {
+        $rp = "$path/$($e.Name)"; $lp = Join-Path $local $e.Name
+        if ($e.IsDir) { Copy-FtpDir $rp $lp; continue }
+        $res = (New-FtpRequest $rp ([System.Net.WebRequestMethods+Ftp]::DownloadFile)).GetResponse()
+        $out = [System.IO.File]::Create($lp); $res.GetResponseStream().CopyTo($out); $out.Close(); $res.Close()
+        $script:Count++
+    }
+}
+
+# Le reseau peut ne pas etre pret juste apres l'allumage : 3 essais espaces de 2 minutes
+$Tmp = "$Dest.telechargement"
+for ($essai = 1; $essai -le 3; $essai++) {
+    try {
+        if (Test-Path $Tmp) { Remove-Item -Recurse -Force $Tmp }
+        $script:Count = 0
+        try { Copy-FtpDir $Remote $Tmp }
+        catch {
+            if (-not $script:Tls) { throw }
+            Write-Log "TLS refuse ($($_.Exception.Message)), nouvel essai sans chiffrement"
+            $script:Tls = $false; Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue; $script:Count = 0
+            Copy-FtpDir $Remote $Tmp
+        }
+        # une copie sans les seances serait inutilisable : on garde l'ancienne
+        if (-not (Test-Path (Join-Path $Tmp 'membres.json')) -or -not (Get-ChildItem (Join-Path $Tmp 'seances') -Filter *.json -ErrorAction SilentlyContinue)) { throw 'copie incomplete (membres.json ou seances/ manquant)' }
+        # echange en fin de copie : une coupure pendant le telechargement ne touche jamais au data/ actuel
+        $Prev = "$Dest.precedent"
+        if (Test-Path $Prev) { Remove-Item -Recurse -Force $Prev }
+        if (Test-Path $Dest) { Rename-Item $Dest (Split-Path $Prev -Leaf) }
+        Rename-Item $Tmp (Split-Path $Dest -Leaf)
+        Write-Log "OK : $($script:Count) fichiers copies dans $Dest (TLS : $($script:Tls)) ; l'ancienne copie est dans $Prev"
+        exit 0
+    } catch {
+        Write-Log "essai $essai rate : $($_.Exception.Message)"
+        if ($essai -lt 3) { Start-Sleep -Seconds 120 }
+    }
+}
+Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue
+Write-Log 'ECHEC : data/ local inchange'
+exit 1
