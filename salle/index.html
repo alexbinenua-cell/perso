@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1a1e24">
 <title>Entraînement des démons</title>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Carnet de salle — feuille de style
@@ -22,7 +23,8 @@
  --lift:0 1px 0 rgba(255,255,255,.04) inset,0 8px 20px -12px rgba(0,0,0,.7);
  --cond:"Barlow Condensed",Barlow,"Arial Narrow",sans-serif}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px;background:var(--bg)}
+html{scroll-padding-top:72px;background:var(--bg);touch-action:manipulation;-webkit-tap-highlight-color:transparent} /* pas d'attente du double-tap zoom sur mobile ; les boutons ont déjà leur effet :active */
+.opts,.exsug,.jr,.dvbox{overscroll-behavior:contain} /* faire défiler une liste ne fait plus défiler la page derrière */
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3,.num{font-family:var(--cond);letter-spacing:-.005em}
 h1{font-size:clamp(34px,5.6vw,52px);line-height:1;margin:0;font-weight:800}
@@ -422,7 +424,8 @@ const ownerUid=()=>Object.keys(st.members).find(u=>st.members[u].owner)||'alex';
 const people=()=>Object.keys(st.members);
 const nameOf=u=>st.names[u]||'Pote';
 const colorOf=u=>COLORS[people().indexOf(u)%COLORS.length];
-const sessOf=u=>{const a=(st.logs[u]||[]).slice();return a.sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:0)};
+/* liste triée gardée en mémoire (vidée par sync() à chaque changement) : avant, chaque appel retriait tout, des centaines de fois par écran */
+const SO=new Map();const sessOf=u=>{if(!SO.has(u))SO.set(u,(st.logs[u]||[]).slice().sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:0));return SO.get(u)};
 const exStats=(sess,n)=>{const e=sess.ex.filter(x=>x.n===n);if(!e.length)return null;let top=0,b=0,vol=0,bs=null,real=0,heavy=null;
  for(const x of e)for(const s of x.sets){const w=s[1]||0;if(w>top)top=w;if(s[0]===1&&w>real)real=w;const v=e1(s[0],s[1]);if(v>b){b=v;bs=s}if(!heavy||w>heavy[1]||(w===heavy[1]&&s[0]>heavy[0]))heavy=s;vol+=s[0]*(w||1)}
  return{top,e1:b,vol,bs:bs||heavy,real,heavy}};
@@ -740,7 +743,7 @@ const SKEY='carnet-local-v1';
 let mode='local';
 
 let pin='';try{pin=localStorage.getItem('carnet-pin')||''}catch(_){}
-function sync(){st.members=Object.fromEntries(store.members.map(m=>[m.id,{owner:!!m.owner}]));st.names=Object.fromEntries(store.members.map(m=>[m.id,m.name]));st.logs=store.sessions;
+function sync(){SO.clear();st.members=Object.fromEntries(store.members.map(m=>[m.id,{owner:!!m.owner}]));st.names=Object.fromEntries(store.members.map(m=>[m.id,m.name]));st.logs=store.sessions;
  const q=new URLSearchParams(location.search).get('u');st.me=store.members.some(m=>m.id===q)?q:null;document.body.classList.toggle('home',!st.me)}
 function clean(s){return{id:String(s.id),by:String(s.by||''),date:String(s.date||'').slice(0,10),seance:String(s.seance||''),tag:String(s.tag||''),src:'db',ex:(Array.isArray(s.ex)?s.ex:[]).map(e=>({n:String(e.n||''),d:String(e.d||''),sets:(Array.isArray(e.sets)?e.sets:[]).filter(x=>Array.isArray(x)&&+x[0]>0).map(x=>[+x[0],x[1]==null?null:+x[1]])}))}}
 function take(j){if('me' in j){store.who=j.me;store.admin=!!j.admin}if(j.h)store.h=j.h;if(Array.isArray(j.journal))store.journal=j.journal;if(Array.isArray(j.members)&&j.members.length)store.members=j.members.map(m=>({id:String(m.id),name:String(m.name||'Pote').slice(0,30),owner:!!m.owner,maxis:(Array.isArray(m.maxis)?m.maxis:[]).map(x=>({n:String(x.n||''),reps:x.reps!=null?+x.reps:null,kg:x.kg!=null?+x.kg:null}))}));store.sessions={};for(const u in(j.sessions||{}))store.sessions[u]=(j.sessions[u]||[]).map(clean).filter(s=>s.date)}
