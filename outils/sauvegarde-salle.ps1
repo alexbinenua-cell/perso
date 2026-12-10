@@ -23,7 +23,8 @@ if ($Setup) {
     # le mot de passe vient de ~\.infinityfree-ftp.txt (une ligne) s'il existe, sinon d'une fenetre Windows
     $Txt = Join-Path $env:USERPROFILE '.infinityfree-ftp.txt'
     if (Test-Path $Txt) {
-        $pw = ((Get-Content $Txt -TotalCount 1) -as [string]).Trim()
+        # la ligne peut etre "Host: ftpupload.net User: if0_... Password: xxx" : le mot de passe est le dernier mot
+        $pw = (((Get-Content $Txt -TotalCount 1) -as [string]).Trim() -split '\s+')[-1]
         if (-not $pw) { Write-Log "ERREUR : $Txt est vide"; exit 1 }
         $c = New-Object System.Management.Automation.PSCredential($User, (ConvertTo-SecureString $pw -AsPlainText -Force)); $pw = $null
         Write-Log "mot de passe lu dans $Txt : tu peux supprimer ce fichier, il est maintenant chiffre dans $CredF"
