@@ -20,7 +20,16 @@ New-Item -ItemType Directory -Force -Path $Dir | Out-Null
 function Write-Log($m) { $l = "$(Get-Date -Format 'yyyy-MM-dd HH:mm')  $m"; Add-Content -Path $Log -Value $l -Encoding utf8; Write-Host $l }
 
 if ($Setup) {
-    $c = Get-Credential -UserName $User -Message 'Mot de passe FTP InfinityFree (celui du compte d''hebergement)'
+    # le mot de passe vient de ~\.infinityfree-ftp.txt (une ligne) s'il existe, sinon d'une fenetre Windows
+    $Txt = Join-Path $env:USERPROFILE '.infinityfree-ftp.txt'
+    if (Test-Path $Txt) {
+        $pw = ((Get-Content $Txt -TotalCount 1) -as [string]).Trim()
+        if (-not $pw) { Write-Log "ERREUR : $Txt est vide"; exit 1 }
+        $c = New-Object System.Management.Automation.PSCredential($User, (ConvertTo-SecureString $pw -AsPlainText -Force)); $pw = $null
+        Write-Log "mot de passe lu dans $Txt : tu peux supprimer ce fichier, il est maintenant chiffre dans $CredF"
+    } else {
+        $c = Get-Credential -UserName $User -Message 'Mot de passe FTP InfinityFree (celui du compte d''hebergement)'
+    }
     $c | Export-Clixml -Path $CredF
     Write-Log 'identifiants FTP enregistres'
 }
