@@ -81,6 +81,9 @@ for ($essai = 1; $essai -le 3; $essai++) {
         }
         # une copie sans les seances serait inutilisable : on garde l'ancienne
         if (-not (Test-Path (Join-Path $Tmp 'membres.json')) -or -not (Get-ChildItem (Join-Path $Tmp 'seances') -Filter *.json -ErrorAction SilentlyContinue)) { throw 'copie incomplete (membres.json ou seances/ manquant)' }
+        foreach ($j in Get-ChildItem $Tmp -Recurse -Filter *.json) {
+            try { $null = Get-Content $j.FullName -Raw -Encoding UTF8 | ConvertFrom-Json } catch { throw "fichier abime : $($j.Name)" }
+        }
         # echange en fin de copie : une coupure pendant le telechargement ne touche jamais au data/ actuel
         $Prev = "$Dest.precedent"
         if (Test-Path $Prev) { Remove-Item -Recurse -Force $Prev }
