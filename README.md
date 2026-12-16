@@ -41,7 +41,6 @@ Une seule page (`index.html`) qui parle à `api.php`. Chaque membre se connecte 
 | `tests/api_test.php` | test de l'API sur des données temporaires : `php tests/api_test.php` (ligne de commande uniquement) |
 | `ex/`, `img/`, `pp/` | photos d'exercices, icônes, photos de profil |
 
-**Jamais dans git** (voir `.gitignore`) : `salle/data/` (séances et codes hachés) et `salle/graphify-out/`.
 
 Base de données, sur le serveur et en local :
 
@@ -57,6 +56,14 @@ data/
 ### Mettre en ligne
 
 Envoyer seulement `index.html` et/ou `api.php` dans `/theboy.fast-page.org/htdocs/`, par le File Manager InfinityFree ou par FTP. **Ne jamais envoyer** `data/`, `tests/`, `graphify-out/`, ni `.git`. Après l'envoi, recharger la page : sinon le navigateur peut garder l'ancienne version en cache.
+
+## Ce qui n'est pas dans ce repo
+
+| Quoi | Pourquoi | Comment le fournir |
+|---|---|---|
+| `salle/data/` | séances et codes hachés | copier `salle/codes.example.json` en `salle/data/codes.json` |
+| `salle/pp/`, `salle/ex/` | photos de profil et d'exercices (droit à l'image, droits d'auteur) | à fournir soi-même : voir [salle/pp/README.md](salle/pp/README.md) et [salle/ex/README.md](salle/ex/README.md) |
+| `salle/tests/`, `salle/graphify-out/`, `.env` | tests et fichiers locaux | – |
 
 ## Sauvegarde automatique de la base
 

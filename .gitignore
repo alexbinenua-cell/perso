@@ -1,5 +1,9 @@
 ﻿salle/data/*
 !salle/data/.htaccess
+salle/pp/*
+!salle/pp/README.md
+salle/ex/*
+!salle/ex/README.md
 salle/graphify-out/
 salle/tests/
 .env
