@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Refuse les messages de commit hors format « type(module): action ».
+# Activer une fois par dépôt : git config core.hooksPath .githooks
+
+msg=$(head -n1 "$1")
+
+# Merges, reverts et fixups générés par git : laissés passer
+case "$msg" in
+  Merge*|Revert*|fixup!*|squash!*) exit 0 ;;
+esac
+
+pattern='^(feat|fix|docs|chore|build|refactor|test|style|ci|perf|sec)(\([a-z0-9._-]+\))?!?: .{3,}'
+
+if ! printf '%s' "$msg" | grep -Eq "$pattern"; then
+  echo "✗ Message de commit refusé : « $msg »" >&2
+  echo "  Format attendu : type(module): action à l'infinitif" >&2
+  echo "  Exemple       : feat(portfolio): ajouter la page projets" >&2
+  echo "  Types         : feat fix docs chore build refactor test style ci perf sec" >&2
+  exit 1
+fi

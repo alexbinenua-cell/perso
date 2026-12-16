@@ -1,0 +1,22 @@
+# Détection auto des fichiers texte et normalisation LF dans le dépôt
+* text=auto
+
+# Scripts exécutés sur Linux (VPS, VM Debian) : toujours LF,
+# sinon « /bin/bash^M: bad interpreter » après un commit depuis Windows.
+*.sh   text eol=lf
+*.py   text eol=lf
+Dockerfile text eol=lf
+*.yml  text eol=lf
+*.yaml text eol=lf
+.githooks/* text eol=lf
+
+# Scripts Windows : CRLF
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binaires
+*.png binary
+*.jpg binary
+*.pdf binary
+*.zip binary
