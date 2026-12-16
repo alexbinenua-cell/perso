@@ -1,0 +1,7 @@
+# La page change souvent : le navigateur doit la revérifier à chaque visite (réponse 304 si rien n'a changé).
+# Sans ça, InfinityFree la garde 30 jours en cache, et chaque adresse (?u=alex, ?u=sael…) peut afficher une version différente.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|php)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
