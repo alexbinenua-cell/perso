@@ -1,3 +1,4 @@
-﻿salle/data/
+﻿salle/data/*
+!salle/data/.htaccess
 salle/graphify-out/
 salle/tests/
