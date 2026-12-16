@@ -4,13 +4,12 @@
 #                    (demande le mot de passe FTP, le chiffre pour ton compte Windows, puis copie)
 #   Ensuite :        lancee chaque dimanche par la tache planifiee "Sauvegarde salle"
 #
-# Le mot de passe est dans %APPDATA%\salle-sauvegarde\ftp.xml, chiffre par Windows (DPAPI) :
+# L'identifiant et le mot de passe sont dans %APPDATA%\salle-sauvegarde\ftp.xml, chiffre par Windows (DPAPI) :
 # seul ton compte sur ce PC peut le relire. Il n'est jamais dans ce script ni dans git.
 param([switch]$Setup)
 $ErrorActionPreference = 'Stop'
 
 $HostFtp = 'ftpupload.net'
-$User    = '<FTP_USER>'
 $Remote  = '/theboy.fast-page.org/htdocs/data'
 $Dest    = 'E:\wamp64\www\salle\data'
 $Dir     = Join-Path $env:APPDATA 'salle-sauvegarde'
@@ -20,6 +19,10 @@ New-Item -ItemType Directory -Force -Path $Dir | Out-Null
 function Write-Log($m) { $l = "$(Get-Date -Format 'yyyy-MM-dd HH:mm')  $m"; Add-Content -Path $Log -Value $l -Encoding utf8; Write-Host $l }
 
 if ($Setup) {
+    # l'identifiant vient de FTP_USER dans le .env a la racine du depot (hors git), sinon il est demande
+    $EnvF = Join-Path $PSScriptRoot '..\.env'
+    $User = (Get-Content $EnvF -ErrorAction SilentlyContinue | Where-Object { $_ -match '^\s*FTP_USER\s*=\s*\S' } | Select-Object -First 1) -replace '^\s*FTP_USER\s*=\s*|\s+$'
+    if (-not $User) { $User = Read-Host 'Identifiant FTP InfinityFree (if0_...)' }
     # le mot de passe vient de ~\.infinityfree-ftp.txt (une ligne) s'il existe, sinon d'une fenetre Windows
     $Txt = Join-Path $env:USERPROFILE '.infinityfree-ftp.txt'
     if (Test-Path $Txt) {

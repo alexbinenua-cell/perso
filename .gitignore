@@ -2,3 +2,4 @@
 !salle/data/.htaccess
 salle/graphify-out/
 salle/tests/
+.env
