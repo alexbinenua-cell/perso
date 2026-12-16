@@ -16,7 +16,7 @@ Hébergement : InfinityFree (Apache + PHP), mise en ligne par FTP sur TLS. Proc�
 |---|---|
 | Mettre à disposition des utilisateurs un service informatique | deux sites en production, procédure de mise en ligne et de retour arrière : [docs/deploiement.md](docs/deploiement.md) |
 | Garantir la disponibilité et l'intégrité des données | sauvegarde quotidienne côté serveur (60 jours) et écriture atomique dans [`salle/api.php`](salle/api.php) ; copie hebdomadaire par FTP sur TLS, vérifiée avant remplacement, dans [`outils/sauvegarde-salle.ps1`](outils/sauvegarde-salle.ps1) |
-| Sécuriser les accès | codes personnels hachés (bcrypt), blocage de 15 min après 10 codes faux : [`salle/api.php`](salle/api.php) ; mot de passe FTP chiffré par Windows (DPAPI), jamais dans le code |
+| Sécuriser les accès | codes personnels hachés (bcrypt), blocage de 15 min après 10 codes faux, compte lié aux appareils autorisés (un nouvel appareil doit être validé depuis un appareil connu), ajout de membres réservé aux fondateurs : [`salle/api.php`](salle/api.php) ; mot de passe FTP chiffré par Windows (DPAPI), jamais dans le code |
 | Durcir un serveur web | en-têtes de sécurité et CSP avec empreinte SHA-256 : [`portfolio/.htaccess`](portfolio/.htaccess) ; accès web interdit aux données : [`salle/data/.htaccess`](salle/data/.htaccess) |
 | Protéger les données à caractère personnel | photos des membres et données hors du dépôt public (droit à l'image, RGPD) : voir *Ce qui n'est pas dans ce repo* |
 | Gérer le patrimoine et les changements | git, messages de commit vérifiés par un hook ([CONTRIBUTING.md](CONTRIBUTING.md)), CI : détection de secrets, syntaxe PHP et analyse PowerShell avec PSScriptAnalyzer ([.github/workflows/ci.yml](.github/workflows/ci.yml)) |
