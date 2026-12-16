@@ -4,6 +4,12 @@ salle/pp/*
 !salle/pp/README.md
 salle/ex/*
 !salle/ex/README.md
+salle/img/*.jpg
+salle/img/*.png
+salle/cover.jpg
+salle/apple-touch-icon.png
+salle/favicon-32.png
 salle/graphify-out/
 salle/tests/
 .env
+LOCAL.md

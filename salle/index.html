@@ -389,8 +389,8 @@ const IMG={"Élévations latérales": "Cable_Seated_Lateral_Raise", "Développé
 const PP={alex:'pp/alex.jpg',deyan:'pp/deyan.jpg',sael:'pp/sael.jpg'};
 const ava=u=>PP[u]?`<img src="${PP[u]}" alt="">`:esc(nameOf(u)[0]||'?');
 const imgOf=n=>IMG[n]?`ex/${IMG[n]}.jpg`:`img/${typeOf(n)}.svg`; /* photos d'exos (free-exercise-db, domaine public) hébergées sur le site, sinon illustration */
-/* pp/ et ex/ sont hors git : photo absente = avatar générique ou illustration du type d'exercice, pas d'image cassée */
-document.addEventListener('error',e=>{const i=e.target,s=i.tagName==='IMG'?i.getAttribute('src')||'':'';if(!/^(pp|ex)\//.test(s))return;const m=s.match(/^ex\/(.+)\.jpg$/),n=m&&Object.keys(IMG).find(k=>IMG[k]===m[1]);i.src=m?`img/${n?typeOf(n):'body'}.svg`:'img/avatar.svg';},true);
+/* photos hors git (pp/, ex/, cover.jpg) : si absente, avatar générique, illustration du type d'exercice ou couverture masquée, jamais d'image cassée */
+document.addEventListener('error',e=>{const i=e.target,s=i.tagName==='IMG'?i.getAttribute('src')||'':'';if(s==='cover.jpg'){i.hidden=true;return;}if(!/^(pp|ex)\//.test(s))return;const m=s.match(/^ex\/(.+)\.jpg$/),n=m&&Object.keys(IMG).find(k=>IMG[k]===m[1]);i.src=m?`img/${n?typeOf(n):'body'}.svg`:'img/avatar.svg';},true);
 const TYPE={'Élévations latérales':'cable','Face pull':'cable','Pushdown triceps poulie':'cable','Extension triceps nuque':'cable','Curl poulie (dos à la poulie)':'cable','Pull-over poulie':'cable',
  'Hack squat':'plate','Chest press poids libre':'plate','Développé militaire machine guidée':'plate',
  'Développé militaire haltères':'dumbbell','Oiseau (haltères)':'dumbbell','Développé couché haltères':'dumbbell','Curl incliné haltères':'dumbbell','Curl marteau':'dumbbell','Curl debout':'dumbbell','Curl coude bloqué':'dumbbell','Soulevé de terre jambes tendues haltères':'dumbbell','Shrugs (trapèzes)':'dumbbell',
