@@ -5,7 +5,7 @@
    data/codes.json            les codes perso, HACHÉS (password_hash) : aucun code en clair dans ce fichier source.
    Le code de l'owner est administrateur : ajouter des membres, importer.
    Chaque membre (avec son code) peut VOIR les séances de tous, mais ne peut MODIFIER que les siennes.
-   Première installation : créer data/codes.json à la main, ex. {"alex":"1234"} ;
+   Première installation : copier codes.example.json en data/codes.json (hors git) et le remplir, ex. {"alex":"1234"} ;
    les codes en clair sont hachés automatiquement au premier appel. */
 
 header('Content-Type: application/json; charset=utf-8');
