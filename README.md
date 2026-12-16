@@ -1,34 +1,25 @@
-# perso
+# Portfolio BTS SIO option SISR — Alex Binenua
 
-Mes sites perso, hébergés gratuitement sur InfinityFree (compte `<FTP_USER>`).
+Deux sites que je conçois, héberge et maintiens seul, avec leurs outils d'exploitation (sauvegarde, déploiement, contrôles automatiques).
 
-| Dossier du dépôt | Site | En ligne | Dossier sur le serveur |
-|---|---|---|---|
-| `portfolio/` | Portfolio BTS SIO (PHP) | https://portfolio-alexbinenua.rf.gd/ | `/portfolio-alexbinenua.rf.gd/htdocs/` (voir `portfolio/LISEZMOI.txt`) |
-| `salle/` | Carnet de muscu « Entraînement des démons » | https://theboy.fast-page.org/ | `/theboy.fast-page.org/htdocs/` |
-| `outils/` | Scripts pour mon PC (pas mis en ligne) | – | – |
+| Projet | Ce que c'est | En ligne |
+|---|---|---|
+| [`portfolio/`](portfolio/) | Mon portfolio BTS SIO : parcours, projets, tableau de synthèse (PHP) | https://portfolio-alexbinenua.rf.gd/ |
+| [`salle/`](salle/) | Carnet d'entraînement partagé par trois utilisateurs, avec code personnel (JavaScript + API PHP/JSON) | https://theboy.fast-page.org/ |
+| [`outils/`](outils/) | Sauvegarde automatique de la base de `salle` (PowerShell, tâche planifiée Windows) | – |
 
-## Où sont les choses
+Hébergement : InfinityFree (Apache + PHP), mise en ligne par FTP sur TLS. Procédure : [docs/deploiement.md](docs/deploiement.md).
 
-| Quoi | Chemin |
+## Compétences SISR démontrées
+
+| Compétence | Preuve dans ce dépôt |
 |---|---|
-| Ce dépôt (GitHub) | https://github.com/alexbinenua-cell/perso |
-| Copie locale du dépôt | `E:\wamp64\www\perso\` |
-| Sites testés en local (WAMP) | `E:\wamp64\www\salle\` → http://localhost/salle/ · `E:\wamp64\www\portfolio\` → http://localhost/portfolio/ |
-| Base de données de salle en local | `E:\wamp64\www\salle\data\` (copie de celle en ligne, voir *Sauvegarde*) |
-| Copie précédente de la base | `E:\wamp64\www\salle\data.precedent\` |
-| Journal des sauvegardes | `%APPDATA%\salle-sauvegarde\journal.log` |
-| Mot de passe FTP chiffré | `%APPDATA%\salle-sauvegarde\ftp.xml` (chiffré par Windows, lisible seulement par mon compte) |
-| Gestion de l'hébergement | https://dash.infinityfree.com/accounts/<FTP_USER> → *File Manager* ou *FTP Details* |
-| FTP | hôte `ftpupload.net`, utilisateur `<FTP_USER>`, TLS |
-
-Les dossiers de travail sont ceux de `E:\wamp64\www\salle` et `E:\wamp64\www\portfolio`. Ce dépôt en est une copie : après une modification, recopier le fichier ici, puis commit et push.
-
-| Pour… | Voir |
-|---|---|
-| Mettre un site en ligne | [docs/deploiement.md](docs/deploiement.md) |
-| Écrire un message de commit (`type(module): action`, vérifié par un hook) | [CONTRIBUTING.md](CONTRIBUTING.md) |
-| Règles pour les assistants IA | [AGENTS.md](AGENTS.md) |
+| Mettre à disposition des utilisateurs un service informatique | deux sites en production, procédure de mise en ligne et de retour arrière : [docs/deploiement.md](docs/deploiement.md) |
+| Garantir la disponibilité et l'intégrité des données | sauvegarde quotidienne côté serveur (60 jours) et écriture atomique dans [`salle/api.php`](salle/api.php) ; copie hebdomadaire par FTP sur TLS, vérifiée avant remplacement, dans [`outils/sauvegarde-salle.ps1`](outils/sauvegarde-salle.ps1) |
+| Sécuriser les accès | codes personnels hachés (bcrypt), blocage de 15 min après 10 codes faux : [`salle/api.php`](salle/api.php) ; mot de passe FTP chiffré par Windows (DPAPI), jamais dans le code |
+| Durcir un serveur web | en-têtes de sécurité et CSP avec empreinte SHA-256 : [`portfolio/.htaccess`](portfolio/.htaccess) ; accès web interdit aux données : [`salle/data/.htaccess`](salle/data/.htaccess) |
+| Protéger les données à caractère personnel | photos des membres et données hors du dépôt public (droit à l'image, RGPD) : voir *Ce qui n'est pas dans ce repo* |
+| Gérer le patrimoine et les changements | git, messages de commit vérifiés par un hook ([CONTRIBUTING.md](CONTRIBUTING.md)), CI : détection de secrets et contrôle de syntaxe ([.github/workflows/ci.yml](.github/workflows/ci.yml)) |
 
 ## salle
 
@@ -38,11 +29,10 @@ Une seule page (`index.html`) qui parle à `api.php`. Chaque membre se connecte 
 |---|---|
 | `index.html` | toute l'interface : séance, progression, records, classement, historique |
 | `api.php` | lecture et écriture des séances, journal, sauvegardes quotidiennes, blocage après 10 codes faux |
-| `tests/api_test.php` | test de l'API sur des données temporaires : `php tests/api_test.php` (ligne de commande uniquement) |
-| `ex/`, `img/`, `pp/` | photos d'exercices, icônes, photos de profil |
+| `img/*.svg` | illustrations par type d'exercice et avatar par défaut |
+| `codes.example.json` | modèle de `data/codes.json` |
 
-
-Base de données, sur le serveur et en local :
+Base de données (fichiers JSON, sur le serveur) :
 
 ```
 data/
@@ -53,9 +43,15 @@ data/
   sauvegardes/        une copie complète par jour, 60 jours gardés
 ```
 
-### Mettre en ligne
+Installation : copier le dossier `salle/` sur un serveur Apache + PHP 8, copier `codes.example.json` en `data/codes.json` et le remplir (ex. `{"alex":"1234"}`) ; les codes sont hachés au premier appel.
 
-Envoyer seulement `index.html` et/ou `api.php` dans `/theboy.fast-page.org/htdocs/`, par le File Manager InfinityFree ou par FTP. **Ne jamais envoyer** `data/`, `tests/`, `graphify-out/`, ni `.git`. Après l'envoi, recharger la page : sinon le navigateur peut garder l'ancienne version en cache.
+## Sauvegarde automatique de la base
+
+`outils/sauvegarde-salle.ps1` copie `data/` du serveur vers le PC par FTP sur TLS.
+
+- **Quand :** chaque dimanche, par une tâche planifiée Windows ; si le PC est éteint, dès qu'il est allumé.
+- **Si la copie rate :** la copie locale n'est pas touchée, et l'erreur est notée dans le journal.
+- **Première fois :** lancer le script avec `-Setup` : il demande l'identifiant (ou le lit dans `.env`) et le mot de passe, puis les chiffre pour le compte Windows.
 
 ## Ce qui n'est pas dans ce repo
 
@@ -63,18 +59,9 @@ Envoyer seulement `index.html` et/ou `api.php` dans `/theboy.fast-page.org/htdoc
 |---|---|---|
 | `salle/data/` | séances et codes hachés | copier `salle/codes.example.json` en `salle/data/codes.json` |
 | `salle/pp/`, `salle/ex/` | photos de profil et d'exercices (droit à l'image, droits d'auteur) | à fournir soi-même : voir [salle/pp/README.md](salle/pp/README.md) et [salle/ex/README.md](salle/ex/README.md) |
-| `salle/tests/`, `salle/graphify-out/`, `.env` | tests et fichiers locaux | – |
+| `salle/cover.jpg`, `salle/apple-touch-icon.png`, `salle/favicon-32.png`, `salle/img/*.jpg` | photos personnelles | facultatif : sans elles, la couverture est masquée et le navigateur garde son icône |
+| `salle/tests/`, `.env`, `LOCAL.md` | tests et réglages de mon poste | `.env` : partir de [.env.example](.env.example) |
 
-## Sauvegarde automatique de la base
+## Licence
 
-`outils/sauvegarde-salle.ps1` copie `data/` du serveur vers `E:\wamp64\www\salle\data\` par FTP, en TLS.
-
-- **Quand :** chaque dimanche, par la tâche planifiée Windows « Sauvegarde salle ». Si le PC est éteint à 00h05, elle se lance dès qu'il est allumé.
-- **Si la copie rate :** le `data/` local n'est pas touché, et l'erreur est notée dans le journal.
-- **Première fois, ou après un changement de mot de passe :**
-  ```
-  powershell -ExecutionPolicy Bypass -File E:\wamp64\www\perso\outils\sauvegarde-salle.ps1 -Setup
-  ```
-  Le mot de passe est lu dans `C:\Users\alexb\.infinityfree-ftp.txt` (une seule ligne) s'il existe, sinon une fenêtre le demande. Il est ensuite chiffré dans `ftp.xml`, et le `.txt` peut être supprimé.
-- **Lancer une copie tout de suite :** la même commande, sans `-Setup`.
-- **Voir ou modifier la tâche :** Planificateur de tâches → « Sauvegarde salle ».
+Mon code : licence MIT, voir [LICENSE](LICENSE). Polices du portfolio : SIL Open Font License, voir [portfolio/assets/fonts/OFL.txt](portfolio/assets/fonts/OFL.txt).
