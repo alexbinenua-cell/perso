@@ -308,7 +308,6 @@ tr:last-child td{border-bottom:0}
  </nav>
 </div></header>
 <main>
- <div id="devnote"></div>
  <div id="status"></div>
  <section id="v-home"><div class="cover"><img src="cover.jpg" alt="Couverture"><div class="covtxt"><b>Entraînement des démons</b><span id="covsub">Basic-Fit</span></div></div><h2>Qui s'entraîne ?</h2><p class="mutd" style="margin-top:-6px">Chacun a sa page : choisis la tienne, ou ajoute-toi.</p><div class="homegrid" id="homegrid"></div></section>
  <section class="view" id="v-seance">
@@ -618,11 +617,7 @@ $('#save').addEventListener('click',async()=>{
 });
 
 /* header + feed */
-function devNote(){const box=$('#devnote');if(!box)return;const L=(mode==='server'&&store.dev&&store.dev.attente)||[];
- box.innerHTML=L.map(d=>`<div class="note warn">📱 Un <b>nouvel appareil</b> demande l'accès à ton compte (${esc(d.ua||'appareil inconnu')}, ${esc(String(d.t||'').slice(0,10))}). Si ce n'est pas toi, refuse. <button data-dev="${esc(d.h)}" data-ok="1">Autoriser</button> <button class="ghost" data-dev="${esc(d.h)}">Refuser</button></div>`).join('')}
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-dev]');if(!b)return;b.disabled=true;try{await commit({a:'appareil',h:b.dataset.dev,ok:!!b.dataset.ok});toast(b.dataset.ok?'Appareil autorisé':'Demande refusée')}catch(_){toast("Impossible pour l'instant");b.disabled=false}});
 function renderTop(){
- devNote();
  const ids=people();const month=today().slice(0,7);
  $('#crew').innerHTML=ids.map(u=>{const n=sessOf(u).filter(s=>s.date.startsWith(month)).length;return `<a class="mate" href="?u=${encodeURIComponent(u)}${esc(location.hash)}" aria-current="${u===st.me?'page':'false'}" title="Page de ${esc(nameOf(u))}"><span class="dot" style="background:${colorOf(u)}">${ava(u)}</span>${esc(nameOf(u))} <small>${n} ce mois</small></a>`}).join('')+`<button class="mate add" id="addmate" aria-expanded="false">+ Ajouter un pote</button>`;
  const tot=ids.reduce((a,u)=>a+sessOf(u).length,0);
@@ -776,24 +771,22 @@ const SKEY='carnet-local-v1';
 let mode='local';
 
 let pin='';try{pin=localStorage.getItem('carnet-pin')||''}catch(_){}
-/* identifiant secret de cet appareil (un navigateur ne donne pas l'adresse MAC) : le serveur n'accepte un compte que sur ses appareils autorisés */
-let dev='';try{dev=localStorage.getItem('carnet-device')||'';if(!/^[a-f0-9]{32}$/.test(dev)){dev=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('carnet-device',dev)}}catch(_){}
 function sync(){SO.clear();st.members=Object.fromEntries(store.members.map(m=>[m.id,{owner:!!m.owner}]));st.names=Object.fromEntries(store.members.map(m=>[m.id,m.name]));st.logs=store.sessions;
  const q=new URLSearchParams(location.search).get('u');st.me=store.members.some(m=>m.id===q)?q:null;document.body.classList.toggle('home',!st.me)}
 function clean(s){return{id:String(s.id),by:String(s.by||''),date:String(s.date||'').slice(0,10),seance:String(s.seance||''),tag:String(s.tag||''),src:'db',ex:(Array.isArray(s.ex)?s.ex:[]).map(e=>({n:String(e.n||''),d:String(e.d||''),sets:(Array.isArray(e.sets)?e.sets:[]).filter(x=>Array.isArray(x)&&+x[0]>0).map(x=>[+x[0],x[1]==null?null:+x[1]])}))}}
-function take(j){if('me' in j){store.who=j.me;store.admin=!!j.admin;store.dev=j.appareils||null}if(j.h)store.h=j.h;if(Array.isArray(j.journal))store.journal=j.journal;if(Array.isArray(j.members)&&j.members.length)store.members=j.members.map(m=>({id:String(m.id),name:String(m.name||'Pote').slice(0,30),owner:!!m.owner,maxis:(Array.isArray(m.maxis)?m.maxis:[]).map(x=>({n:String(x.n||''),reps:x.reps!=null?+x.reps:null,kg:x.kg!=null?+x.kg:null}))}));store.sessions={};for(const u in(j.sessions||{}))store.sessions[u]=(j.sessions[u]||[]).map(clean).filter(s=>s.date)}
+function take(j){if('me' in j){store.who=j.me;store.admin=!!j.admin}if(j.h)store.h=j.h;if(Array.isArray(j.journal))store.journal=j.journal;if(Array.isArray(j.members)&&j.members.length)store.members=j.members.map(m=>({id:String(m.id),name:String(m.name||'Pote').slice(0,30),owner:!!m.owner,maxis:(Array.isArray(m.maxis)?m.maxis:[]).map(x=>({n:String(x.n||''),reps:x.reps!=null?+x.reps:null,kg:x.kg!=null?+x.kg:null}))}));store.sessions={};for(const u in(j.sessions||{}))store.sessions[u]=(j.sessions[u]||[]).map(clean).filter(s=>s.date)}
 function apply(op){if(op.a==='edit'){const L=store.sessions[op.u]||[],i=L.findIndex(s=>s.id===op.id);if(i>=0)L[i]={...clean(op.s),id:op.id};return}if(op.a==='maxis'){const m=store.members.find(x=>x.id===op.u);if(m)m.maxis=op.maxis;return}if(op.a==='add')(store.sessions[op.u]=store.sessions[op.u]||[]).push(clean(op.s));
  if(op.a==='del')store.sessions[op.u]=(store.sessions[op.u]||[]).filter(s=>s.id!==op.id);
  if(op.a==='member')store.members.push(op.m);
  if(op.a==='import')take({members:op.members,sessions:op.sessions})}
-async function api(body,have){if(!pin)throw new Error('pin');const r=await fetch('api.php'+(body?'':'?a=all'),{method:body?'POST':'GET',cache:'no-store',headers:{'Content-Type':'application/json','X-Pin':pin,'X-Device':dev,...(have?{'X-Have':have}:{})},body:body?JSON.stringify(body):undefined});const j=await r.json();if(!j.ok)throw new Error(j.error||'erreur');return j}
+async function api(body,have){if(!pin)throw new Error('pin');const r=await fetch('api.php'+(body?'':'?a=all'),{method:body?'POST':'GET',cache:'no-store',headers:{'Content-Type':'application/json','X-Pin':pin,...(have?{'X-Have':have}:{})},body:body?JSON.stringify(body):undefined});const j=await r.json();if(!j.ok)throw new Error(j.error||'erreur');return j}
 async function commit(op){
  if(mode==='server'){take(await api(op))}
  else{apply(op);try{localStorage.setItem(SKEY,JSON.stringify(store))}catch(_){toast('Stockage du navigateur indisponible')}}
  sync();refresh();renderSheet()}
 async function load(){
  /* en ligne, jamais de repli sur le navigateur : une séance notée pendant une panne serait perdue sans prévenir */
- if(location.protocol.startsWith('http')){mode='server';try{take(await api())}catch(e){if(e.message==='pin')askPin();else if(e.message==='appareil')status("📱 Cet appareil n'est pas encore autorisé pour ce code. Ouvre le site sur ton appareil habituel : une demande t'y attend, accepte-la, puis recharge cette page.",true);else status(e.message==='bloque'?"Trop de codes faux : réessaie dans 15 minutes.":"Serveur injoignable : rien ne peut être enregistré pour l'instant. Recharge la page plus tard.",true)}}
+ if(location.protocol.startsWith('http')){mode='server';try{take(await api())}catch(e){if(e.message==='pin')askPin();else status(e.message==='bloque'?"Trop de codes faux : réessaie dans 15 minutes.":"Serveur injoignable : rien ne peut être enregistré pour l'instant. Recharge la page plus tard.",true)}}
  if(mode==='local'){try{const j=JSON.parse(localStorage.getItem(SKEY));if(j)take(j)}catch(_){}}
  sync()}
 function askPin(){$('#status').innerHTML=`<form class="note warn" id="pinf" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">${pin?'Code incorrect. ':''}Ton code perso <input id="pinv" type="password" inputmode="numeric" autocomplete="off" style="width:140px"><button class="go">Valider</button></form>`;

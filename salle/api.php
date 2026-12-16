@@ -4,8 +4,6 @@
    data/seances/<id>.json     les séances de chaque personne (ex. data/seances/alex.json)
    data/codes.json            les codes perso, HACHÉS (password_hash) : aucun code en clair dans ce fichier source.
    Le code de l'owner est administrateur : importer. Seuls les fondateurs (FONDATEURS) peuvent ajouter un membre.
-   data/appareils.json        les appareils autorisés de chaque membre (empreinte de l'identifiant secret de l'appareil) :
-                              le 1er appareil d'un membre est enregistré, un nouveau doit être autorisé depuis un appareil connu.
    Chaque membre (avec son code) peut VOIR les séances de tous, mais ne peut MODIFIER que les siennes.
    Première installation : copier codes.example.json en data/codes.json (hors git) et le remplir, ex. {"membre1":"<code à 4 chiffres>"} ;
    les codes en clair sont hachés automatiquement au premier appel. */
@@ -78,7 +76,6 @@ function codes() {
 }
 function who_has($code, $c) { foreach ($c as $id => $h) if (password_verify($code, $h)) return (string)$id; return false; }
 const FONDATEURS = ['alex', 'deyan', 'sael']; /* les seuls qui peuvent ajouter quelqu'un */
-function appareils_file() { global $DATA; return $DATA . '/appareils.json'; }
 function is_owner($id) { foreach (membres() as $x) if ($x['id'] === $id && !empty($x['owner'])) return true; return false; }
 function clean_maxis($l) {
   $o = [];
@@ -100,30 +97,12 @@ if ($ME === false) { $E[$IP] = ['n' => ($E[$IP]['n'] ?? 0) + 1, 't' => time()]; 
 if (isset($E[$IP])) { unset($E[$IP]); write_json($EF, $E); }
 $ADMIN = is_owner($ME);
 
-/* appareil : la page envoie un identifiant secret aléatoire propre à l'appareil (X-Device) ; on n'en garde que l'empreinte.
-   Un navigateur ne donne pas l'adresse MAC : c'est l'équivalent web. Avec le code d'un autre, un appareil inconnu reste refusé. */
-$DEV = preg_replace('/[^a-f0-9]/', '', strtolower((string)($_SERVER['HTTP_X_DEVICE'] ?? '')));
-if (strlen($DEV) < 32) fail('appareil-id', 400);
-$DH = hash('sha256', $DEV);
-$lk = fopen($DATA . '/.lock', 'c'); flock($lk, LOCK_EX);
-$AP = read_json(appareils_file(), []); $mine = ($AP[$ME] ?? []) + ['ok' => [], 'attente' => []];
-$ua = str($_SERVER['HTTP_USER_AGENT'] ?? '', 120);
-if (!$mine['ok']) { $mine['ok'][$DH] = ['ua' => $ua, 'depuis' => date('c')]; $AP[$ME] = $mine; write_json(appareils_file(), $AP); }
-elseif (!isset($mine['ok'][$DH])) {
-  if (!isset($mine['attente'][$DH])) { $mine['attente'][$DH] = ['ua' => $ua, 't' => date('c')]; $mine['attente'] = array_slice($mine['attente'], -5, null, true); $AP[$ME] = $mine; write_json(appareils_file(), $AP); }
-  flock($lk, LOCK_UN); fail('appareil', 403);
-}
-flock($lk, LOCK_UN);
-
 function reply() {
   global $DATA, $ME, $ADMIN;
   $m = membres(); $s = [];
-  $mine = read_json(appareils_file(), [])[$ME] ?? [];
-  $att = []; foreach ($mine['attente'] ?? [] as $h => $x) $att[] = ['h' => $h, 'ua' => $x['ua'], 't' => $x['t']];
   foreach ($m as $x) $s[$x['id']] = seances($x['id']);
   $p = ['ok' => true, 'me' => $ME, 'admin' => $ADMIN, 'members' => $m, 'sessions' => (object)$s,
-        'journal' => array_reverse(array_slice(read_json(journal_file(), []), -40)),
-        'ajout' => in_array($ME, FONDATEURS, true), 'appareils' => ['ok' => count($mine['ok'] ?? []), 'attente' => $att]];
+        'journal' => array_reverse(array_slice(read_json(journal_file(), []), -40))];
   /* le navigateur renvoie l'empreinte de ce qu'il a déjà : rien n'a changé = réponse de quelques octets au lieu de tout le carnet */
   $h = md5(json_encode($p));
   if (($_SERVER['HTTP_X_HAVE'] ?? '') === $h) out(['ok' => true, 'same' => true]);
@@ -180,12 +159,6 @@ if ($a === 'add') {
   write_json(membres_file(), $m);
   $c[$id] = password_hash($code, PASSWORD_DEFAULT); write_json(codes_file(), $c);
   if (!file_exists(seances_file($id))) write_json(seances_file($id), []);
-} elseif ($a === 'appareil') {
-  /* depuis un appareil déjà autorisé : accepter ou refuser un appareil en attente de son propre compte */
-  $h = preg_replace('/[^a-f0-9]/', '', (string)($op['h'] ?? '')); $AP = read_json(appareils_file(), []);
-  if (!isset($AP[$ME]['attente'][$h])) fail('demande introuvable', 404);
-  if (!empty($op['ok'])) $AP[$ME]['ok'][$h] = ['ua' => $AP[$ME]['attente'][$h]['ua'], 'depuis' => date('c')];
-  unset($AP[$ME]['attente'][$h]); write_json(appareils_file(), $AP);
 } elseif ($a === 'maxis') {
   if (!in_array($u, $ids, true)) fail('membre inconnu');
   foreach ($m as &$x) if ($x['id'] === $u) $x['maxis'] = clean_maxis($op['maxis'] ?? []);

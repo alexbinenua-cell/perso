@@ -20,7 +20,6 @@ data/
   membres.json        la liste des membres et leurs maxis
   codes.json          les codes perso, hachés (bcrypt)
   journal.json        chaque ajout, modification ou suppression (1000 derniers)
-  appareils.json      empreintes des appareils autorisés et demandes en attente, par membre
   seances/<id>.json   les séances de chaque personne
   sauvegardes/        une copie complète par jour, 60 jours gardés
 ```
@@ -28,10 +27,8 @@ data/
 Sécurité :
 
 - codes hachés au premier appel, 10 codes faux depuis une même adresse IP = blocage 15 min, écriture des fichiers atomique ;
-- **appareils autorisés** : chaque navigateur crée un identifiant secret aléatoire (un navigateur ne donne pas l'adresse MAC) ; le serveur n'en garde que l'empreinte dans `data/appareils.json`. Le premier appareil d'un membre est enregistré ; un nouvel appareil est refusé, même avec le bon code, jusqu'à ce que le membre l'autorise depuis un appareil connu (bandeau « Autoriser / Refuser ») ;
+- sur un nouvel appareil, le code perso est demandé : il est retenu par cet appareil seulement ;
 - **ajout de membres** réservé aux fondateurs (`FONDATEURS` dans `api.php`).
-
-Appareil perdu ou changé sans ancien appareil : supprimer l'entrée du membre dans `data/appareils.json` (File Manager) ; son prochain appareil sera enregistré.
 
 ## Setup minimal
 
