@@ -20,7 +20,7 @@ Pas de Docker ni d'accès SSH : on envoie les fichiers à la main.
 4. Envoyer **seulement les fichiers modifiés** par le File Manager InfinityFree
    (tableau de bord → *File Manager*) ou par FTP (`ftpupload.net`, TLS).
 
-**Ne jamais envoyer** : `data/`, `tests/`, `graphify-out/`, `.git`, ni un `.env`.
+**Ne jamais envoyer** : `data/`, `tests/`, `.git`, ni un `.env`.
 
 Portfolio : le script de thème de `includes/header.php` est autorisé par son empreinte
 SHA-256 dans la CSP du `.htaccess`. Le modifier = recalculer l'empreinte

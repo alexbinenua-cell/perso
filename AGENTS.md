@@ -8,10 +8,18 @@ Commencer par le [README principal](README.md), puis seulement la doc du module 
 
 | Zone | Documentation |
 | --- | --- |
-| salle | [README.md#salle](README.md#salle) |
+| salle | [salle/README.md](salle/README.md) |
 | portfolio | [portfolio/README.md](portfolio/README.md) |
-| Sauvegarde | [README.md#sauvegarde-automatique-de-la-base](README.md#sauvegarde-automatique-de-la-base) |
+| Sauvegarde | [outils/README.md](outils/README.md) |
 | Déploiement | [docs/deploiement.md](docs/deploiement.md) |
+
+## README : vitrine du dépôt
+
+Les README s'adressent à quelqu'un qui découvre le projet : à quoi sert le module, comment l'installer, le lancer et le configurer.
+
+- Court et stable : une section par sujet, des tableaux plutôt que des paragraphes.
+- Jamais : historique des correctifs, chemins de ce poste, mots de passe, IP internes.
+- Le détail technique va dans le code, ses commentaires et le message de commit.
 
 ## Périmètre de travail
 
@@ -36,5 +44,5 @@ Commencer par le [README principal](README.md), puis seulement la doc du module 
 | Modification | Contrôle |
 | --- | --- |
 | PHP | `php -l fichier.php` |
-| salle (API) | `php salle/tests/api_test.php` depuis `E:\wamp64\www` → 10 ok |
+| salle (API) | `php salle/tests/api_test.php` depuis `E:\wamp64\www` → 0 échec |
 | PowerShell | lancer le script sur un dossier de test avant le vrai |
