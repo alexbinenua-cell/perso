@@ -26,5 +26,5 @@ Dans `includes/data.php`, un texte entouré d'accents graves (`` `commande` ``) 
 
 ## Lire ensuite
 
-- Mise en ligne : [../docs/deploiement.md](../docs/deploiement.md)
+- Mise en ligne : [docs/deploiement.md (dépôt perso)](https://github.com/alexbinenua-cell/perso/blob/main/docs/deploiement.md)
 - Vérifier les en-têtes une fois en ligne : `curl -sI https://portfolio-alexbinenua.rf.gd/`

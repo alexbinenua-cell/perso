@@ -39,5 +39,5 @@ Sécurité :
 
 ## Lire ensuite
 
-- Mise en ligne et retour arrière : [../docs/deploiement.md](../docs/deploiement.md)
-- Copie hebdomadaire des données sur un PC : [../outils/README.md](../outils/README.md)
+- Mise en ligne et retour arrière : [docs/deploiement.md (dépôt perso)](https://github.com/alexbinenua-cell/perso/blob/main/docs/deploiement.md)
+- Copie hebdomadaire des données sur un PC : [outils/README.md (dépôt perso)](https://github.com/alexbinenua-cell/perso/blob/main/outils/README.md)
