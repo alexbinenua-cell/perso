@@ -3,6 +3,8 @@
    data/membres.json          la liste de l'équipe
    data/seances/<id>.json     les séances de chaque personne (ex. data/seances/alex.json)
    data/codes.json            les codes perso, HACHÉS (password_hash) : aucun code en clair dans ce fichier source.
+   data/jetons.json           les jetons de connexion (empreinte sha256) : le code n'est envoyé qu'une fois, l'appareil garde
+                              ensuite un jeton aléatoire qui expire après 90 jours ou à la déconnexion.
    Le code de l'owner est administrateur : importer. Seuls les fondateurs (FONDATEURS) peuvent ajouter un membre.
    Chaque membre (avec son code) peut VOIR les séances de tous, mais ne peut MODIFIER que les siennes.
    Première installation : copier codes.example.json en data/codes.json (hors git) et le remplir, ex. {"membre1":"<code à 4 chiffres>"} ;
@@ -87,6 +89,15 @@ function clean_maxis($l) {
   }
   return $o;
 }
+function jetons_file() { global $DATA; return $DATA . '/jetons.json'; }
+$TOK = preg_replace('/[^a-f0-9]/', '', strtolower((string)($_SERVER['HTTP_X_TOKEN'] ?? '')));
+$TH = $TOK === '' ? '' : hash('sha256', $TOK); $NEW = null;
+if ($TH !== '') {
+  $x = read_json(jetons_file(), [])[$TH] ?? null;
+  $c = codes(); /* un code changé (dans data/codes.json) annule tous les jetons de ce membre */
+  if (!$x || $x['exp'] < time() || !isset($c[$x['id']]) || ($x['c'] ?? '') !== md5($c[$x['id']])) fail('jeton', 401);
+  $ME = $x['id'];
+} else {
 $CODE = preg_replace('/\D/', '', (string)($_SERVER['HTTP_X_PIN'] ?? ''));
 /* anti-devinette : 10 codes faux depuis une même IP = bloquée 15 min (sinon 10 000 codes à 4 chiffres se testent en quelques heures) */
 $IP = (string)($_SERVER['REMOTE_ADDR'] ?? ''); $EF = $DATA . '/echecs.json';
@@ -95,15 +106,25 @@ if (($E[$IP]['n'] ?? 0) >= 10) fail('bloque', 429);
 $ME = $CODE === '' ? false : who_has($CODE, codes());
 if ($ME === false) { $E[$IP] = ['n' => ($E[$IP]['n'] ?? 0) + 1, 't' => time()]; write_json($EF, $E); usleep(400000); fail('pin', 403); }
 if (isset($E[$IP])) { unset($E[$IP]); write_json($EF, $E); }
+/* code bon : nouveau jeton pour cet appareil (10 au plus par membre, les expirés sont retirés) */
+$NEW = bin2hex(random_bytes(32));
+$lk = fopen($DATA . '/.lock', 'c'); flock($lk, LOCK_EX);
+$J = array_filter(read_json(jetons_file(), []), fn($x) => $x['exp'] > time());
+$J[hash('sha256', $NEW)] = ['id' => $ME, 'exp' => time() + 90 * 86400, 'c' => md5(codes()[$ME])];
+$mine = array_keys(array_filter($J, fn($x) => $x['id'] === $ME));
+foreach (array_slice($mine, 0, -10) as $k) unset($J[$k]);
+write_json(jetons_file(), $J); flock($lk, LOCK_UN);
+}
 $ADMIN = is_owner($ME);
 
 function reply() {
-  global $DATA, $ME, $ADMIN;
+  global $DATA, $ME, $ADMIN, $NEW;
   $m = membres(); $s = [];
   foreach ($m as $x) $s[$x['id']] = seances($x['id']);
   $p = ['ok' => true, 'me' => $ME, 'admin' => $ADMIN, 'members' => $m, 'sessions' => (object)$s,
         'journal' => array_reverse(array_slice(read_json(journal_file(), []), -40))];
   /* le navigateur renvoie l'empreinte de ce qu'il a déjà : rien n'a changé = réponse de quelques octets au lieu de tout le carnet */
+  if ($NEW) $p['token'] = $NEW;
   $h = md5(json_encode($p));
   if (($_SERVER['HTTP_X_HAVE'] ?? '') === $h) out(['ok' => true, 'same' => true]);
   $p['h'] = $h; out($p);
@@ -116,6 +137,7 @@ if (!is_array($op)) fail('requête invalide');
 $lock = fopen($DATA . '/.lock', 'c'); flock($lock, LOCK_EX);
 $m = membres(); $ids = array_column($m, 'id');
 $a = $op['a'] ?? ''; $u = slug($op['u'] ?? '');
+if ($a === 'logout') { $J = read_json(jetons_file(), []); unset($J[$TH]); write_json(jetons_file(), $J); flock($lock, LOCK_UN); out(['ok' => true]); }
 /* chacun peut ajouter / supprimer une séance sur la page d'un autre (tout est journalisé) ; les maxis restent perso */
 if ($a === 'maxis' && $u !== $ME && !$ADMIN) fail('pin-autre', 403);
 if (in_array($a, ['add', 'edit', 'del', 'restore', 'maxis', 'import'], true)) snapshot();

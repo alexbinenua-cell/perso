@@ -15,7 +15,7 @@ Pas de Docker ni d'accès SSH : on envoie les fichiers à la main.
 1. Modifier et tester en local (WAMP), dans le dossier de travail du site.
 2. Vérifier :
    - PHP : `php -l fichier.php`
-   - salle : `php salle/tests/api_test.php` depuis le dossier qui contient `salle/` (doit afficher 10 ok ; les tests ne sont pas dans git)
+   - salle : `php salle/tests/api_test.php` depuis le dossier qui contient `salle/` (doit afficher 0 échec ; les tests ne sont pas dans ce dépôt)
 3. Recopier les fichiers modifiés dans ce dépôt, puis commit + push.
 4. Envoyer **seulement les fichiers modifiés** par le File Manager InfinityFree
    (tableau de bord → *File Manager*) ou par FTP (`ftpupload.net`, TLS).

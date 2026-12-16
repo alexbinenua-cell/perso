@@ -6,7 +6,8 @@ Carnet d'entraînement partagé par une petite équipe : chaque membre se connec
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` | toute l'interface (JavaScript sans framework) : séance, progression, records, classement, historique |
+| `index.html` | la page : séance, progression, records, classement, historique |
+| `app.js` | tout le JavaScript de la page (sans framework), à part pour que la CSP refuse tout script écrit dans la page |
 | `api.php` | API JSON : lecture et écriture des séances, journal, sauvegarde quotidienne, blocage après 10 codes faux |
 | `img/*.svg` | illustrations par type d'exercice et avatar par défaut |
 | `codes.example.json` | modèle de `data/codes.json` |
@@ -19,6 +20,7 @@ Données (fichiers JSON sur le serveur, jamais dans git) :
 data/
   membres.json        la liste des membres et leurs maxis
   codes.json          les codes perso, hachés (bcrypt)
+  jetons.json         les jetons de connexion des appareils (empreintes, 90 jours)
   journal.json        chaque ajout, modification ou suppression (1000 derniers)
   seances/<id>.json   les séances de chaque personne
   sauvegardes/        une copie complète par jour, 60 jours gardés
@@ -26,6 +28,8 @@ data/
 
 Sécurité :
 
+- le code n'est envoyé qu'à la connexion : l'appareil garde ensuite un jeton aléatoire (90 jours, bouton « Se déconnecter », annulé si le code change) ;
+- en-têtes de sécurité et CSP stricte (`.htaccess`) ;
 - codes hachés au premier appel, 10 codes faux depuis une même adresse IP = blocage 15 min, écriture des fichiers atomique ;
 - sur un nouvel appareil, le code perso est demandé : il est retenu par cet appareil seulement ;
 - **ajout de membres** réservé aux fondateurs (`FONDATEURS` dans `api.php`).

@@ -1,4 +1,4 @@
-# Copie la base du site (data/ sur InfinityFree) vers E:\wamp64\www\salle\data, par FTP chiffre (TLS).
+﻿# Copie la base du site (data/ sur InfinityFree) vers E:\wamp64\www\salle\data, par FTP chiffre (TLS).
 #
 #   Premiere fois :  powershell -ExecutionPolicy Bypass -File sauvegarde-salle.ps1 -Setup
 #                    (demande le mot de passe FTP, le chiffre pour ton compte Windows, puis copie)
@@ -94,6 +94,14 @@ for ($essai = 1; $essai -le 3; $essai++) {
         if (Test-Path $Dest) { Rename-Item $Dest (Split-Path $Prev -Leaf) }
         Rename-Item $Tmp (Split-Path $Dest -Leaf)
         Write-Log "OK : $($script:Count) fichiers copies dans $Dest (TLS) ; l'ancienne copie est dans $Prev"
+        # copie hors du PC : les donnees vont aussi dans le depot GitHub prive salle (codes et jetons exclus par son .gitignore)
+        $Repo = Split-Path $Dest
+        if (Test-Path (Join-Path $Repo '.git')) {
+            git -C $Repo add -A -- data 2>&1 | Out-Null
+            git -C $Repo commit -q -m "chore(salle): sauvegarde des donnees du $(Get-Date -Format 'yyyy-MM-dd')" -- data 2>&1 | Out-Null
+            git -C $Repo push -q 2>&1 | Out-Null
+            if ($LASTEXITCODE -eq 0) { Write-Log 'donnees envoyees dans le depot prive GitHub' } else { Write-Log 'ATTENTION : envoi GitHub rate, la copie locale est faite' }
+        }
         exit 0
     } catch {
         Write-Log "essai $essai rate : $($_.Exception.Message)"

@@ -28,8 +28,8 @@ Les README s'adressent à quelqu'un qui découvre le projet : à quoi sert le mo
 
 ## Conventions à préserver
 
-- salle : JS vanilla dans un seul `index.html`, PHP sans framework, données en JSON (pas de SQL).
-- salle : garder le code perso par membre (en-tête `X-Pin`, hachage bcrypt), le blocage après 10 codes faux et l'écriture atomique.
+- salle : page `index.html` + script `app.js` (JS vanilla, jamais de script écrit dans la page : la CSP l'interdit), PHP sans framework, données en JSON (pas de SQL).
+- salle : garder le code perso par membre (envoyé une fois dans `X-Pin`, échangé contre un jeton `X-Token` de 90 jours ; hachage bcrypt), le blocage après 10 codes faux et l'écriture atomique.
 - Les dossiers de travail sont `E:\wamp64\www\salle` et `E:\wamp64\www\portfolio` : ce dépôt en est une copie.
 - Ne jamais committer de `.env` ni de secrets.
 - Commits : voir [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -37,7 +37,7 @@ Les README s'adressent à quelqu'un qui découvre le projet : à quoi sert le mo
 ## Changements qui traversent plusieurs modules
 
 - `outils/sauvegarde-salle.ps1` dépend de la structure de `salle/data/` : la changer = adapter le script.
-- `salle/index.html` et `salle/api.php` vont ensemble : un changement d'API touche les deux.
+- `salle/index.html`, `salle/app.js` et `salle/api.php` vont ensemble : un changement d'API touche les deux.
 
 ## Vérification
 

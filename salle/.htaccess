@@ -1,15 +1,14 @@
 # La page change souvent : le navigateur doit la revérifier à chaque visite (réponse 304 si rien n'a changé).
 # Sans ça, InfinityFree la garde 30 jours en cache, et chaque adresse (?u=alex, ?u=sael…) peut afficher une version différente.
 <IfModule mod_headers.c>
-  <FilesMatch "\.(html|php)$">
+  <FilesMatch "\.(html|php|js)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>
 
-# En-têtes de sécurité (comme le portfolio). Le script de la page est intégré et change souvent : 'unsafe-inline' plutôt qu'une empreinte.
-# shortcut: script-src 'unsafe-inline' n'arrête pas une injection de script ; passer à une empreinte sha256 si la page se stabilise.
+# En-têtes de sécurité (comme le portfolio). Le script est dans app.js : aucun script écrit dans la page ne peut s'exécuter.
 <IfModule mod_headers.c>
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "DENY"
   Header always set Referrer-Policy "no-referrer"
