@@ -4,7 +4,7 @@ Deux sites que je conçois, héberge et maintiens seul, avec leurs outils d'expl
 
 | Projet | Ce que c'est | En ligne | Lire |
 |---|---|---|---|
-| `portfolio/` | Mon portfolio BTS SIO : parcours, projets, tableau de synthèse (PHP) | https://portfolio-alexbinenua.rf.gd/ | [portfolio/](portfolio/) |
+| `portfolio/` | Mon portfolio BTS SIO : parcours, projets, tableau de synthèse (PHP) | https://portfolio-alexbinenua.rf.gd/ | [portfolio/README.md](portfolio/README.md) |
 | `salle/` | Carnet d'entraînement partagé, avec code personnel (JavaScript + API PHP/JSON) | https://theboy.fast-page.org/ | [salle/README.md](salle/README.md) |
 | `outils/` | Sauvegarde automatique de la base de `salle` (PowerShell, tâche planifiée Windows) | – | [outils/README.md](outils/README.md) |
 

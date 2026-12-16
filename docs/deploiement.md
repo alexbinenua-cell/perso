@@ -24,7 +24,7 @@ Pas de Docker ni d'accès SSH : on envoie les fichiers à la main.
 
 Portfolio : le script de thème de `includes/header.php` est autorisé par son empreinte
 SHA-256 dans la CSP du `.htaccess`. Le modifier = recalculer l'empreinte
-(voir `portfolio/LISEZMOI.txt`).
+(voir [portfolio/README.md](../portfolio/README.md)).
 
 ## Vérifier
 

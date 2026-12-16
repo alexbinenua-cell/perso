@@ -9,7 +9,7 @@ Commencer par le [README principal](README.md), puis seulement la doc du module 
 | Zone | Documentation |
 | --- | --- |
 | salle | [README.md#salle](README.md#salle) |
-| portfolio | [portfolio/LISEZMOI.txt](portfolio/LISEZMOI.txt) |
+| portfolio | [portfolio/README.md](portfolio/README.md) |
 | Sauvegarde | [README.md#sauvegarde-automatique-de-la-base](README.md#sauvegarde-automatique-de-la-base) |
 | Déploiement | [docs/deploiement.md](docs/deploiement.md) |
 
