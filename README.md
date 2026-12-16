@@ -19,7 +19,7 @@ Hébergement : InfinityFree (Apache + PHP), mise en ligne par FTP sur TLS. Proc�
 | Sécuriser les accès | codes personnels hachés (bcrypt), blocage de 15 min après 10 codes faux : [`salle/api.php`](salle/api.php) ; mot de passe FTP chiffré par Windows (DPAPI), jamais dans le code |
 | Durcir un serveur web | en-têtes de sécurité et CSP avec empreinte SHA-256 : [`portfolio/.htaccess`](portfolio/.htaccess) ; accès web interdit aux données : [`salle/data/.htaccess`](salle/data/.htaccess) |
 | Protéger les données à caractère personnel | photos des membres et données hors du dépôt public (droit à l'image, RGPD) : voir *Ce qui n'est pas dans ce repo* |
-| Gérer le patrimoine et les changements | git, messages de commit vérifiés par un hook ([CONTRIBUTING.md](CONTRIBUTING.md)), CI : détection de secrets et contrôle de syntaxe ([.github/workflows/ci.yml](.github/workflows/ci.yml)) |
+| Gérer le patrimoine et les changements | git, messages de commit vérifiés par un hook ([CONTRIBUTING.md](CONTRIBUTING.md)), CI : détection de secrets, syntaxe PHP et analyse PowerShell avec PSScriptAnalyzer ([.github/workflows/ci.yml](.github/workflows/ci.yml)) |
 
 ## Ce qui n'est pas dans ce repo
 
