@@ -6,6 +6,9 @@
 #
 # L'identifiant et le mot de passe sont dans %APPDATA%\salle-sauvegarde\ftp.xml, chiffre par Windows (DPAPI) :
 # seul ton compte sur ce PC peut le relire. Il n'est jamais dans ce script ni dans git.
+# Le mot de passe de ~\.infinityfree-ftp.txt est deja en clair sur le disque : il est converti une seule fois,
+# chiffre aussitot par DPAPI dans ftp.xml, puis le fichier texte est supprime.
+[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingConvertToSecureStringWithPlainText', '', Justification = 'mot de passe lu une fois depuis un fichier texte, chiffre aussitot par DPAPI puis fichier supprime')]
 param([switch]$Setup)
 $ErrorActionPreference = 'Stop'
 
