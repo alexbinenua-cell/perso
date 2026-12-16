@@ -1,4 +1,4 @@
-# Copie la base du site (data/ sur InfinityFree) vers E:\wamp64\www\salle\data, par FTP.
+# Copie la base du site (data/ sur InfinityFree) vers E:\wamp64\www\salle\data, par FTP chiffre (TLS).
 #
 #   Premiere fois :  powershell -ExecutionPolicy Bypass -File sauvegarde-salle.ps1 -Setup
 #                    (demande le mot de passe FTP, le chiffre pour ton compte Windows, puis copie)
@@ -30,21 +30,22 @@ if ($Setup) {
         $pw = (((Get-Content $Txt -TotalCount 1) -as [string]).Trim() -split '\s+')[-1]
         if (-not $pw) { Write-Log "ERREUR : $Txt est vide"; exit 1 }
         $c = New-Object System.Management.Automation.PSCredential($User, (ConvertTo-SecureString $pw -AsPlainText -Force)); $pw = $null
-        Write-Log "mot de passe lu dans $Txt : tu peux supprimer ce fichier, il est maintenant chiffre dans $CredF"
+        Write-Log "mot de passe lu dans $Txt"
     } else {
         $c = Get-Credential -UserName $User -Message 'Mot de passe FTP InfinityFree (celui du compte d''hebergement)'
     }
     $c | Export-Clixml -Path $CredF
     Write-Log 'identifiants FTP enregistres'
+    # le mot de passe est maintenant chiffre dans ftp.xml : sa copie en clair ne doit pas rester sur le disque
+    if (Test-Path $Txt) { Remove-Item $Txt -Force; Write-Log "$Txt supprime" }
 }
 if (-not (Test-Path $CredF)) { Write-Log 'ERREUR : lance d''abord ce script avec -Setup'; exit 1 }
 $Cred = (Import-Clixml $CredF).GetNetworkCredential()
 
-# FTP avec chiffrement TLS d'abord ; sans TLS seulement si le serveur le refuse (et c'est note dans le journal)
-$script:Tls = $true
+# FTP toujours chiffre (TLS) : si le serveur refuse le TLS, la copie echoue et l'erreur est notee dans le journal
 function New-FtpRequest($path, $method) {
     $r = [System.Net.FtpWebRequest]::Create("ftp://$HostFtp$path")
-    $r.Credentials = $Cred; $r.Method = $method; $r.EnableSsl = $script:Tls; $r.UsePassive = $true; $r.Timeout = 60000
+    $r.Credentials = $Cred; $r.Method = $method; $r.EnableSsl = $true; $r.UsePassive = $true; $r.Timeout = 60000
     $r
 }
 function Get-FtpList($path) {
@@ -75,12 +76,9 @@ for ($essai = 1; $essai -le 3; $essai++) {
         $script:Count = 0
         try { Copy-FtpDir $Remote $Tmp }
         catch {
-            # 530 = mot de passe refuse : ni un autre essai ni l'abandon du TLS n'y changeront rien
+            # 530 = mot de passe refuse : un autre essai n'y changera rien
             if ("$_" -match '\(530\)') { Write-Log 'ECHEC : mot de passe FTP refuse (530). Verifie-le dans InfinityFree > FTP Details, puis relance avec -Setup'; Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue; exit 2 }
-            if (-not $script:Tls) { throw }
-            Write-Log "TLS refuse ($($_.Exception.Message)), nouvel essai sans chiffrement"
-            $script:Tls = $false; Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue; $script:Count = 0
-            Copy-FtpDir $Remote $Tmp
+            throw
         }
         # une copie sans les seances serait inutilisable : on garde l'ancienne
         if (-not (Test-Path (Join-Path $Tmp 'membres.json')) -or -not (Get-ChildItem (Join-Path $Tmp 'seances') -Filter *.json -ErrorAction SilentlyContinue)) { throw 'copie incomplete (membres.json ou seances/ manquant)' }
@@ -92,7 +90,7 @@ for ($essai = 1; $essai -le 3; $essai++) {
         if (Test-Path $Prev) { Remove-Item -Recurse -Force $Prev }
         if (Test-Path $Dest) { Rename-Item $Dest (Split-Path $Prev -Leaf) }
         Rename-Item $Tmp (Split-Path $Dest -Leaf)
-        Write-Log "OK : $($script:Count) fichiers copies dans $Dest (TLS : $($script:Tls)) ; l'ancienne copie est dans $Prev"
+        Write-Log "OK : $($script:Count) fichiers copies dans $Dest (TLS) ; l'ancienne copie est dans $Prev"
         exit 0
     } catch {
         Write-Log "essai $essai rate : $($_.Exception.Message)"
