@@ -8,8 +8,9 @@ Commencer par le [README principal](README.md), puis seulement la doc du module 
 
 | Zone | Documentation |
 | --- | --- |
-| Application | [src/README.md](src/README.md) |
-| Backend | [api/README.md](api/README.md) |
+| salle | [README.md#salle](README.md#salle) |
+| portfolio | [portfolio/LISEZMOI.txt](portfolio/LISEZMOI.txt) |
+| Sauvegarde | [README.md#sauvegarde-automatique-de-la-base](README.md#sauvegarde-automatique-de-la-base) |
 | Déploiement | [docs/deploiement.md](docs/deploiement.md) |
 
 ## Périmètre de travail
@@ -19,20 +20,21 @@ Commencer par le [README principal](README.md), puis seulement la doc du module 
 
 ## Conventions à préserver
 
-- Langage / framework, style de nommage, structure des dossiers.
-- Requêtes SQL paramétrées, contrôles d'accès conservés.
+- salle : JS vanilla dans un seul `index.html`, PHP sans framework, données en JSON (pas de SQL).
+- salle : garder le code perso par membre (en-tête `X-Pin`, hachage bcrypt), le blocage après 10 codes faux et l'écriture atomique.
+- Les dossiers de travail sont `E:\wamp64\www\salle` et `E:\wamp64\www\portfolio` : ce dépôt en est une copie.
 - Ne jamais committer de `.env` ni de secrets.
 - Commits : voir [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Changements qui traversent plusieurs modules
 
-- Lister ici les dépendances entre dossiers (ex. une table SQL utilisée par `api/` et `scripts/`).
+- `outils/sauvegarde-salle.ps1` dépend de la structure de `salle/data/` : la changer = adapter le script.
+- `salle/index.html` et `salle/api.php` vont ensemble : un changement d'API touche les deux.
 
 ## Vérification
 
 | Modification | Contrôle |
 | --- | --- |
 | PHP | `php -l fichier.php` |
-| Python | `python -m py_compile fichier.py` |
-| Shell | `shellcheck script.sh` |
-| Docker | `docker compose config` |
+| salle (API) | `php salle/tests/api_test.php` depuis `E:\wamp64\www` → 10 ok |
+| PowerShell | lancer le script sur un dossier de test avant le vrai |

@@ -24,6 +24,12 @@ Mes sites perso, hébergés gratuitement sur InfinityFree (compte `<FTP_USER>`).
 
 Les dossiers de travail sont ceux de `E:\wamp64\www\salle` et `E:\wamp64\www\portfolio`. Ce dépôt en est une copie : après une modification, recopier le fichier ici, puis commit et push.
 
+| Pour… | Voir |
+|---|---|
+| Mettre un site en ligne | [docs/deploiement.md](docs/deploiement.md) |
+| Écrire un message de commit (`type(module): action`, vérifié par un hook) | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Règles pour les assistants IA | [AGENTS.md](AGENTS.md) |
+
 ## salle
 
 Une seule page (`index.html`) qui parle à `api.php`. Chaque membre se connecte avec son code perso.
