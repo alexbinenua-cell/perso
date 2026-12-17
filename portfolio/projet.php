@@ -19,14 +19,14 @@ $suivant = $ordre_projets[$rang + 1] ?? null;
   <div class="proprietes">
     <div><span class="cle">Cadre</span><span><?= htmlspecialchars($p['lieu']) ?></span></div>
     <div><span class="cle">Période</span><span class="chiffres"><?= htmlspecialchars($p['periode']) ?></span></div>
-    <div><span class="cle">Compétences</span><span class="tags"><?php foreach ($p['comp'] as $c): ?><a class="tag t-<?= $couleur_comp[$c] ?>" href="index.php?c=<?= $c ?>#realisations" title="<?= htmlspecialchars($competences[$c]) ?>"><span aria-hidden="true">C<?= $c ?> <?= $competences_court[$c] ?></span><span class="sr">C<?= $c ?> <?= htmlspecialchars($competences[$c]) ?></span></a><?php endforeach; ?></span></div>
+    <div><span class="cle">Compétences</span><span class="preuves"><?php foreach ($p['comp'] as $c): ?><span><a class="tag t-<?= $couleur_comp[$c] ?>" href="index.php?c=<?= $c ?>#realisations" title="<?= htmlspecialchars($competences[$c]) ?>"><span aria-hidden="true">C<?= $c ?> <?= $competences_court[$c] ?></span><span class="sr">C<?= $c ?> <?= htmlspecialchars($competences[$c]) ?></span></a> <?= texte($p['preuves'][$c] ?? '') ?></span><?php endforeach; ?></span></div>
     <div><span class="cle">Outils</span><span class="tags" translate="no"><?php foreach ($p['outils'] as $o): ?><span class="tag t-gray"><?= texte($o) ?></span><?php endforeach; ?></span></div>
   </div>
 
   <div class="callout"><p><strong>Contexte.</strong> <?= texte($p['contexte']) ?></p></div>
 
   <?php if (!empty($p['schema'])): ?>
-  <figure class="capture-large"><button type="button" class="zoom" aria-label="Agrandir : <?= htmlspecialchars($p['schema'][1]) ?>"><?= balise_img(chemin_image($id, $p['schema'][0]), '', 'decoding="async"') ?></button><figcaption><?= texte($p['schema'][1]) ?></figcaption></figure>
+  <figure class="capture-large"><?= capture(chemin_image($id, $p['schema'][0]), $p['schema'][1], 'decoding="async"') ?><figcaption><?= texte($p['schema'][1]) ?></figcaption></figure>
   <?php endif; ?>
 
   <h2>Ce que j’ai fait</h2>
@@ -48,8 +48,8 @@ $suivant = $ordre_projets[$rang + 1] ?? null;
       $l = (($f - $d) / 86400 + 1) / $jours * 100;
       $plage = $d === $f ? 'le ' . date('d/m', $d) : 'du ' . date('d/m', $d) . ' au ' . date('d/m', $f); ?>
       <li class="ligne">
-        <span class="tache"><?= texte($t[0]) ?><span class="sr">, <?= $plage ?></span></span>
-        <span class="piste" aria-hidden="true"><span class="barre" style="left:<?= round($g, 2) ?>%;width:<?= round($l, 2) ?>%" title="<?= ucfirst($plage) ?>"><?= date('d/m', $d) ?></span></span>
+        <span class="tache"><?= texte($t[0]) ?><small><?= $plage ?></small></span>
+        <span class="piste" aria-hidden="true"><span class="barre" style="left:<?= round($g, 2) ?>%;width:<?= round($l, 2) ?>%"></span></span>
       </li>
     <?php endforeach; ?>
     </ol>
@@ -64,14 +64,14 @@ $suivant = $ordre_projets[$rang + 1] ?? null;
     </ul>
   </details>
 
+  <div class="callout vert"><p><strong>Bilan.</strong> <?= texte($p['bilan']) ?></p></div>
+
   <h2>Captures <small><?= count($p['images']) ?> captures, cliquez pour agrandir</small></h2>
   <div class="galerie">
   <?php foreach ($p['images'] as $img): ?>
-    <figure><button type="button" class="zoom" aria-label="Agrandir : <?= htmlspecialchars($img[1]) ?>"><?= balise_img(chemin_image($id, $img[0]), '', 'loading="lazy" decoding="async"') ?></button><figcaption><?= texte($img[1]) ?></figcaption></figure>
+    <figure><?= capture(chemin_image($id, $img[0]), $img[1]) ?><figcaption><?= texte($img[1]) ?></figcaption></figure>
   <?php endforeach; ?>
   </div>
-
-  <div class="callout vert"><p><strong>Bilan.</strong> <?= texte($p['bilan']) ?></p></div>
 
   <nav class="suite" aria-label="Autres réalisations">
     <?php if ($precedent): ?><a class="suite-prec" href="projet.php?id=<?= $precedent ?>" rel="prev"><span class="suite-sens">Réalisation précédente</span><span class="suite-titre"><?= htmlspecialchars($projets[$precedent]['titre']) ?></span></a><?php else: ?><span></span><?php endif; ?>

@@ -9,8 +9,8 @@ RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 Options -Indexes
 
 # Bloque l'accès direct aux fichiers internes (données, gabarits, dépôt Git, notes)
-RewriteRule ^(includes/|\.git) - [F,L]
-<FilesMatch "^(LISEZMOI\.txt|README\.md|\.gitignore)$">
+RewriteRule ^(includes/|\.git|\.impeccable) - [F,L]
+<FilesMatch "^(LISEZMOI\.txt|README\.md|PRODUCT\.md|\.gitignore)$">
   Require all denied
 </FilesMatch>
 

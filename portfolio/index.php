@@ -18,11 +18,6 @@ function preuve_s($n) { return $n . ' preuve' . ($n > 1 ? 's' : ''); }
     <p class="surtitre">BTS SIO option SISR, session 2027</p>
     <h1><?= htmlspecialchars($profil['nom']) ?></h1>
     <p class="lead">J’administre des systèmes et des réseaux, avec un intérêt fort pour la sécurité et l’automatisation. Voici ce que j’ai réalisé en stage et en formation, relié aux six compétences du bloc&nbsp;1.</p>
-    <div class="proprietes">
-      <div><span class="cle">Formation</span><span><?= htmlspecialchars($profil['ecole']) ?></span></div>
-      <div><span class="cle">Stage</span><span>JETECH, cybersécurité et intégration IA (2026)</span></div>
-      <div><span class="cle">Contact</span><span><a href="mailto:<?= htmlspecialchars($profil['email']) ?>"><?= htmlspecialchars($profil['email']) ?></a><?php if ($profil['linkedin']): ?>, <a href="<?= htmlspecialchars($profil['linkedin']) ?>" rel="me">LinkedIn</a><?php endif; ?></span></div>
-    </div>
 
     <div class="baie" role="group" aria-labelledby="baie-titre">
       <p class="baie-etiquette" id="baie-titre">Compétences du bloc&nbsp;1 : choisissez un port pour filtrer les réalisations</p>
@@ -37,7 +32,12 @@ function preuve_s($n) { return $n . ' preuve' . ($n > 1 ? 's' : ''); }
       <?php endforeach; ?>
       </div>
     </div>
-    <p class="actions"><a class="btn" href="#realisations">Voir les réalisations</a> <a class="btn secondaire" href="synthese.php">Tableau des compétences</a></p>
+    <p class="actions"><a class="btn" href="#realisations">Voir les réalisations</a> <a class="btn secondaire" href="synthese.php">Tableau de synthèse</a></p>
+    <div class="proprietes">
+      <div><span class="cle">Formation</span><span><?= htmlspecialchars($profil['ecole']) ?></span></div>
+      <div><span class="cle">Stage</span><span>JETECH, cybersécurité et intégration IA (2026)</span></div>
+      <div><span class="cle">Contact</span><span><a href="mailto:<?= htmlspecialchars($profil['email']) ?>"><?= htmlspecialchars($profil['email']) ?></a><?php if ($profil['linkedin']): ?>, <a href="<?= htmlspecialchars($profil['linkedin']) ?>" rel="me">LinkedIn</a><?php endif; ?></span></div>
+    </div>
   </div>
 </section>
 
@@ -52,9 +52,9 @@ function preuve_s($n) { return $n . ' preuve' . ($n > 1 ? 's' : ''); }
     <p><strong>C<?= $filtre ?> <?= htmlspecialchars($competences[$filtre]) ?></strong> : <?= $n ?> réalisation<?= $n > 1 ? 's' : '' ?>.<?php
       $annexes = $preuves_annexes[$filtre] ?? [];
       if ($annexes): ?> <?= count($annexes) > 1 ? 'Autres preuves' : 'Autre preuve' ?> : <?= implode(', ', array_map(fn($a) => '<a href="' . $a[1] . '">' . htmlspecialchars($a[0]) . '</a>', $annexes)) ?>.<?php endif; ?></p>
-  <?php endif; ?>
+  <?php else: ?><p><?= count($projets) ?> réalisations.</p><?php endif; ?>
   </div>
-<?php foreach (['stage' => ['Stage chez JETECH', 'Mai à juillet 2026, cybersécurité et intégration IA', 'Six semaines au service d’un client, Miwada : sécuriser son serveur et automatiser des tâches avec l’IA. Les missions étaient suivies sur un <a href="parcours.php#projet">tableau Kanban Notion</a>.'],
+<?php foreach (['stage' => ['Stage chez JETECH', 'Mai à juillet 2026, cybersécurité et intégration IA', 'Six semaines au service d’un client, Miwada&nbsp;: sécuriser son serveur et automatiser des tâches avec l’IA. Les missions étaient suivies sur un <a href="parcours.php#projet">tableau Kanban Notion</a>.'],
                 'formation' => ['En formation', 'TP et projets de 2e année, septembre à novembre 2026', '']] as $cadre => [$titre, $sous, $intro]):
   $ids = array_keys(array_filter($projets, fn($p) => $p['cadre'] === $cadre));
   $visibles = array_filter($ids, fn($id) => !$filtre || in_array($filtre, $projets[$id]['comp'])); ?>

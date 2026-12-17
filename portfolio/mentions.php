@@ -16,7 +16,7 @@
   <p>Si vous changez de thème (clair ou sombre), ce choix est enregistré uniquement dans votre navigateur (stockage local). Il n’est jamais envoyé au serveur.</p>
 
   <h2>Contenus et captures d’écran</h2>
-  <p>Les textes sont rédigés par l’éditeur. Les captures d’écran proviennent de mes travaux en stage et en formation. Les mots de passe, clés d’API, jetons et adresses IP publiques ont été retirés ou masqués. Les informations sur l’entreprise d’accueil et son client restent générales, conformément au devoir de réserve de la convention de stage.</p>
+  <p>Les textes sont rédigés par l’éditeur. Les captures d’écran proviennent de mes travaux en stage et en formation. Les mots de passe, clés d’API, jetons et adresses IP publiques ont été retirés ou masqués. Les informations sur l’entreprise d’accueil et son client sont limitées à ce qui permet de comprendre mes missions.</p>
   <p>Le schéma d’architecture du laboratoire Stormshield est un document pédagogique fourni par M.&nbsp;Scontrino. Les noms de logiciels et de marques cités appartiennent à leurs propriétaires.</p>
 </article>
 

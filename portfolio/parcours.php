@@ -1,10 +1,6 @@
 <?php $page = 'parcours'; $titre_page = 'Parcours et veille';
 $description = 'Formation, expériences, gestion de projet en stage, veille technologique et certifications.';
 require __DIR__ . '/includes/header.php';
-function capture($chemin, $legende, $lazy = true) {
-    return '<button type="button" class="zoom" aria-label="Agrandir : ' . htmlspecialchars($legende) . '">'
-        . balise_img($chemin, '', ($lazy ? 'loading="lazy" ' : '') . 'decoding="async"') . '</button>';
-}
 ?>
 
 <article class="wrap page-std">
@@ -29,7 +25,7 @@ function capture($chemin, $legende, $lazy = true) {
   </div>
 
   <h2 id="projet">Gestion de projet en stage (Kanban sur Notion)</h2>
-  <p>Pendant le stage, mon professeur référent, M.&nbsp;Fangnon, suivait mes missions sur un tableau Notion « Suivi ». Chaque tâche avançait de colonne en colonne jusqu’à sa validation.</p>
+  <p>Pendant le stage, mon professeur référent, M.&nbsp;Fangnon, suivait mes missions sur un tableau Notion «&nbsp;Suivi&nbsp;». Chaque tâche avançait de colonne en colonne jusqu’à sa validation.</p>
   <ol class="flux">
     <li><strong>Backlog</strong><span>Missions à venir</span></li>
     <li><strong>Cette semaine</strong><span>Sprint backlog</span></li>
@@ -44,8 +40,9 @@ function capture($chemin, $legende, $lazy = true) {
   </div>
   <p class="note">Le projet WAF a aussi son <a href="projet.php?id=waf">diagramme de Gantt</a>.</p>
 
-  <h3>Les tâches réalisées, dans l’ordre</h3>
-  <p class="intro">Date de dernière mise à jour de chaque carte dans Notion. Toutes sont au statut « Terminé ».</p>
+  <details class="toggle">
+  <summary><h3>Les 19 tâches réalisées, dans l’ordre</h3></summary>
+  <p class="intro">Date de dernière mise à jour de chaque carte dans Notion. Toutes sont au statut «&nbsp;Terminé&nbsp;».</p>
   <div class="table-scroll" role="region" aria-labelledby="titre-taches" tabindex="0">
   <table class="bd">
     <caption id="titre-taches" class="sr">Tâches du stage suivies sur le tableau Kanban</caption>
@@ -80,13 +77,22 @@ function capture($chemin, $legende, $lazy = true) {
     </tbody>
   </table>
   </div>
+  </details>
 
   <h2 id="veille">Veille technologique</h2>
-  <p>Je fais une veille en cybersécurité avec des sources officielles et des flux RSS :</p>
+  <p>Je fais une veille en cybersécurité avec des sources officielles et des flux RSS&nbsp;:</p>
   <ul>
     <li><a href="https://www.cert.ssi.gouv.fr/">CERT-FR</a> : alertes et avis de sécurité.</li>
     <li><a href="https://www.cisa.gov/news-events/cybersecurity-advisories">CISA</a> : vulnérabilités exploitées et bulletins.</li>
-    <li>Flux RSS regroupés pour suivre l’actualité chaque semaine.</li>
+    <li><a href="https://www.cybermalveillance.gouv.fr/">Cybermalveillance.gouv.fr</a> : fiches réflexes pour les entreprises et les collectivités.</li>
+    <li>Flux RSS regroupés dans Feedly pour suivre l’actualité chaque semaine.</li>
+  </ul>
+  <h3>Exemple : rançongiciel et extorsion en France (novembre 2026)</h3>
+  <p>Veille menée à trois en formation : un membre suit les failles, un autre les retours du terrain. Mon rôle était la remédiation.</p>
+  <ul>
+    <li><strong>Source</strong> : la <a href="https://www.cybermalveillance.gouv.fr/tous-nos-contenus/fiches-reflexes/rancongiciels-ransomwares">fiche réflexe rançongiciel</a> de Cybermalveillance.gouv.fr.</li>
+    <li><strong>À retenir</strong> : les attaquants cherchent souvent à détruire les sauvegardes avant qu’on puisse restaurer.</li>
+    <li><strong>Ce que je recommande</strong> : garder une copie des sauvegardes déconnectée du réseau, tester la restauration d’une machine importante et imposer la double authentification sur les accès à distance.</li>
   </ul>
   <p>Exemples d’usage en stage : comparaison de fournisseurs d’IA vidéo, étude de CrowdSec avant de l’intégrer, benchmark de modèles de langage locaux.</p>
 

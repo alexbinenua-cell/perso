@@ -50,9 +50,10 @@
       });
       // Phrase d'état, lue par les lecteurs d'écran
       etat.textContent = '';
-      if (c) {
-        var info = infos[c], n = zone.querySelectorAll('.carte:not([hidden])').length;
-        var p = document.createElement('p'), fort = document.createElement('strong');
+      var n = zone.querySelectorAll('.carte:not([hidden])').length, p = document.createElement('p');
+      if (!c) p.textContent = n + ' réalisations.';
+      else {
+        var info = infos[c], fort = document.createElement('strong');
         fort.textContent = 'C' + c + ' ' + info.dataset.nom;
         p.append(fort, ' : ' + n + ' réalisation' + (n > 1 ? 's' : '') + '.');
         var annexes = JSON.parse(info.dataset.annexes || '[]');
@@ -64,8 +65,8 @@
           });
           p.append('.');
         }
-        etat.append(p);
       }
+      etat.append(p);
       history.replaceState(null, '', c ? '?c=' + c + location.hash : location.pathname + location.hash);
     };
 
@@ -75,8 +76,11 @@
       e.preventDefault();
       var c = a.getAttribute('aria-current') === 'true' ? '' : a.dataset.comp;
       appliquer(c);
-      // Depuis la baie, on descend jusqu'aux réalisations ; les puces sont déjà au-dessus des cartes
-      if (a.closest('.ports')) zone.scrollIntoView({ behavior: reduit ? 'auto' : 'smooth', block: 'start' });
+      // Depuis la baie, on descend jusqu'aux réalisations (le focus aussi) ; les puces sont déjà au-dessus des cartes
+      if (a.closest('.ports')) {
+        infos[c].focus({ preventScroll: true });
+        zone.scrollIntoView({ behavior: reduit ? 'auto' : 'smooth', block: 'start' });
+      }
     });
   }
 
@@ -84,21 +88,25 @@
   var dlg = document.querySelector('.visionneuse');
   var zooms = Array.prototype.slice.call(document.querySelectorAll('.zoom'));
   if (dlg && zooms.length && typeof dlg.showModal === 'function') {
-    var img = dlg.querySelector('img'), legende = dlg.querySelector('figcaption'), compteur = dlg.querySelector('.v-compteur');
+    var img = dlg.querySelector('img'), legende = dlg.querySelector('figcaption'), compteur = dlg.querySelector('.v-compteur'), ouvrir = dlg.querySelector('.v-ouvrir');
     var prec = dlg.querySelector('.v-prec'), suiv = dlg.querySelector('.v-suiv');
     var courant = 0;
     var montrer = function (i) {
       courant = (i + zooms.length) % zooms.length;
       var source = zooms[courant].querySelector('img'), fig = zooms[courant].closest('figure');
-      img.src = source.currentSrc || source.src;
-      img.width = source.naturalWidth || source.width; img.height = source.naturalHeight || source.height;
+      img.src = source.src;
+      ouvrir.href = zooms[courant].href;
+      // Petites captures agrandies jusqu'à 2 fois, pour rester lisibles au vidéoprojecteur
+      img.width = source.getAttribute('width') * 2; img.height = source.getAttribute('height') * 2;
       legende.textContent = fig && fig.querySelector('figcaption') ? fig.querySelector('figcaption').textContent : '';
       img.alt = legende.textContent;
       compteur.textContent = 'Capture ' + (courant + 1) + ' sur ' + zooms.length;
     };
     prec.hidden = suiv.hidden = zooms.length < 2;
     zooms.forEach(function (b, i) {
-      b.addEventListener('click', function () {
+      b.addEventListener('click', function (e) {
+        if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault();
         montrer(i);
         doc.classList.add('verrou');
         dlg.showModal();

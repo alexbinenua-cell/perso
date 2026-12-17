@@ -7,7 +7,7 @@ $chemin_base = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '
 $base_url = $schema . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . $chemin_base;
 $url_page = $schema . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . ($_SERVER['REQUEST_URI'] ?? '/');
 function lien_nav($href, $texte, $actif) {
-    return '<a href="' . $href . '"' . ($actif ? ' aria-current="page"' : '') . '>' . $texte . '</a>';
+    return '<a href="' . $href . '"' . ($actif ? ' aria-current="' . (str_contains($href, '#') ? 'true' : 'page') . '"' : '') . '>' . $texte . '</a>';
 }
 ?><!DOCTYPE html>
 <html lang="fr">
@@ -37,14 +37,14 @@ function lien_nav($href, $texte, $actif) {
 <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
-<a class="evitement" href="<?= $page === 'erreur' ? htmlspecialchars(strtok($_SERVER['REQUEST_URI'] ?? '', '?')) : '' ?>#contenu">Aller au contenu</a>
+<a class="evitement" href="<?= $page === 'erreur' ? htmlspecialchars($_SERVER['REQUEST_URI'] ?? '') : '' ?>#contenu">Aller au contenu</a>
 <header class="site">
   <div class="wrap nav">
     <a class="logo" href="index.php"><span class="avatar" aria-hidden="true">AB</span><span class="logo-nom"><?= htmlspecialchars($profil['nom']) ?></span></a>
     <nav aria-label="Navigation principale">
       <?= lien_nav('index.php', 'Accueil', $page === 'accueil') ?>
       <?= lien_nav('index.php#realisations', 'Réalisations', $page === 'projet') ?>
-      <?= lien_nav('synthese.php', 'Compétences', $page === 'synthese') ?>
+      <?= lien_nav('synthese.php', 'Synthèse', $page === 'synthese') ?>
       <?= lien_nav('parcours.php', 'Parcours<span class="nav-long"> &amp; veille</span>', $page === 'parcours') ?>
     </nav>
     <button class="theme" type="button" aria-label="Passer au thème clair" hidden>
