@@ -54,7 +54,7 @@ a.mate{text-decoration:none}
 .mate .dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 15px "Barlow Condensed",Barlow,sans-serif;color:#fff}
 .mate small{font-weight:500;color:var(--mut)}
 nav{display:flex;gap:4px;margin-top:20px;overflow-x:auto}
-nav a{color:var(--mut);text-decoration:none;font:700 20px "Barlow Condensed",Barlow,sans-serif;padding:10px 18px;border-radius:10px 10px 0 0;white-space:nowrap}
+nav a{color:var(--mut);text-decoration:none;font:700 23px "Barlow Condensed",Barlow,sans-serif;padding:10px 18px;border-radius:10px 10px 0 0;white-space:nowrap}
 nav a:hover{background:#1d222b;color:var(--ink)}
 nav a[aria-current]{background:var(--bg);color:var(--ink);box-shadow:inset 0 3px 0 var(--blue)}
 main{max-width:1240px;margin:auto;padding:24px max(5vw,16px) 64px}
@@ -308,10 +308,12 @@ input,select{border-color:#5b6576}
 .toast{z-index:12;bottom:88px;width:max-content;display:flex;gap:12px;align-items:center}
 .toast button{pointer-events:none;flex:none;background:#111;color:#fff;border-color:#111;box-shadow:none}.toast.on button{pointer-events:auto}
 @media(max-width:600px){
-.mate,nav a{min-height:44px}nav{gap:0;margin-inline:-8px}nav a{display:flex;align-items:center;font-size:16px;padding:10px 5px}
+.mate,nav a{min-height:44px}nav{gap:0;margin-inline:-16px}nav a{display:flex;align-items:center;justify-content:center;font-size:18px;min-height:50px;padding:10px 4px}#nav a{flex:1 0 auto}
 .set{grid-template-columns:22px minmax(0,1fr) minmax(0,1fr) 44px}
-body:not(.home) .top{padding-top:14px}body:not(.home) h1{font-size:24px}body:not(.home) .sub,body:not(.home) .mate.add,body:not(.home) .mate small{display:none}
-body:not(.home) .toprow{gap:10px}body:not(.home) .crew{flex-wrap:nowrap}body:not(.home) nav{margin-top:8px}
+body:not(.home) .top{padding-top:14px}body:not(.home) h1{font-size:24px}body:not(.home) .sub,body:not(.home) .mate.add{display:none}
+/* nom et nombre de séances sur deux lignes, pour tenir à trois sur un téléphone */
+body:not(.home) .mate{display:grid;grid-template-columns:26px auto;gap:0 6px;line-height:1.15;padding:5px 8px 5px 4px}body:not(.home) .mate .dot{grid-row:1/3;width:26px;height:26px}body:not(.home) .mate small{font-size:13px;white-space:nowrap}
+body:not(.home) .toprow{gap:10px}body:not(.home) .crew{gap:4px}body:not(.home) nav{margin-top:8px}
 main{padding-top:14px}
 #tpl{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:2px 16px 6px;scrollbar-width:none}#tpl .chip{flex:none}
 .top2.hasimg{grid-template-columns:minmax(0,1fr) 104px;gap:4px 12px}.top2.hasimg>div{display:contents}
