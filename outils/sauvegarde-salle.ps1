@@ -45,6 +45,8 @@ if ($Setup) {
 if (-not (Test-Path $CredF)) { Write-Log 'ERREUR : lance d''abord ce script avec -Setup'; exit 1 }
 $Cred = (Import-Clixml $CredF).GetNetworkCredential()
 
+# InfinityFree coupe les transferts en TLS 1.3 (incident du 16/12/2026) : TLS 1.2 force
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 # FTP toujours chiffre (TLS) : si le serveur refuse le TLS, la copie echoue et l'erreur est notee dans le journal
 function New-FtpRequest($path, $method) {
     $r = [System.Net.FtpWebRequest]::Create("ftp://$HostFtp$path")
@@ -73,6 +75,7 @@ function Copy-FtpDir($path, $local) {
 
 # Le reseau peut ne pas etre pret juste apres l'allumage : 3 essais espaces de 2 minutes
 $Tmp = "$Dest.telechargement"
+$copie = $false
 for ($essai = 1; $essai -le 3; $essai++) {
     try {
         if (Test-Path $Tmp) { Remove-Item -Recurse -Force $Tmp }
@@ -94,20 +97,26 @@ for ($essai = 1; $essai -le 3; $essai++) {
         if (Test-Path $Dest) { Rename-Item $Dest (Split-Path $Prev -Leaf) }
         Rename-Item $Tmp (Split-Path $Dest -Leaf)
         Write-Log "OK : $($script:Count) fichiers copies dans $Dest (TLS) ; l'ancienne copie est dans $Prev"
-        # copie hors du PC : les donnees vont aussi dans le depot GitHub prive salle (codes et jetons exclus par son .gitignore)
-        $Repo = Split-Path $Dest
-        if (Test-Path (Join-Path $Repo '.git')) {
-            git -C $Repo add -A -- data 2>&1 | Out-Null
-            git -C $Repo commit -q -m "chore(salle): sauvegarde des donnees du $(Get-Date -Format 'yyyy-MM-dd')" -- data 2>&1 | Out-Null
-            git -C $Repo push -q 2>&1 | Out-Null
-            if ($LASTEXITCODE -eq 0) { Write-Log 'donnees envoyees dans le depot prive GitHub' } else { Write-Log 'ATTENTION : envoi GitHub rate, la copie locale est faite' }
-        }
-        exit 0
+        $copie = $true; break
     } catch {
         Write-Log "essai $essai rate : $($_.Exception.Message)"
         if ($essai -lt 3) { Start-Sleep -Seconds 120 }
     }
 }
-Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue
-Write-Log 'ECHEC : data/ local inchange'
-exit 1
+if (-not $copie) {
+    Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue
+    Write-Log 'ECHEC : data/ local inchange'
+    exit 1
+}
+# copie hors du PC : les donnees vont aussi dans le depot GitHub prive salle (codes et jetons exclus par son .gitignore)
+# hors des essais : un souci git ne refait pas la copie FTP ; Continue car git ecrit ses avertissements sur stderr
+$ErrorActionPreference = 'Continue'
+$Repo = Split-Path $Dest
+if (Test-Path (Join-Path $Repo '.git')) {
+    git -C $Repo add -A -- data 2>&1 | Out-Null
+    git -C $Repo diff --cached --quiet -- data
+    if ($LASTEXITCODE -ne 0) { git -C $Repo commit -q -m "chore(salle): sauvegarde des donnees du $(Get-Date -Format 'yyyy-MM-dd')" -- data 2>&1 | Out-Null }
+    git -C $Repo push -q 2>&1 | Out-Null
+    if ($LASTEXITCODE -eq 0) { Write-Log 'donnees envoyees dans le depot prive GitHub' } else { Write-Log 'ATTENTION : envoi GitHub rate, la copie locale est faite' }
+}
+exit 0
